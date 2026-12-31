@@ -1,7 +1,8 @@
 // Ortak motor. Her oyun OYUNLAR dizisine {id,ad,is,eklendi,hikaye,nasil[],tus,dokun,surukle?,kaydir?,dugme?,can?,kur(g),demo?(g,t)} ekler.
 // kur(g) -> {adim(dt), ciz(c), ust?(c)}. Alan 600x600 birimdir; adim saniyede 60 kez çalışır.
 // dokun: telefonda gösterilen kontrol yazısı. surukle: parmak iz sürer gibi çalışır, karakteri kapatmaz.
-// kaydir: parmak kaydırma g.yon olarak gelir. dugme: oyun alanının altında düğme, oyun.dugme() çağrılır.
+// kalici: skor seviyedir, cihazda saklanır ve oyun oradan devam eder (g.seviye()).
+// kaydir: parmak kaydırma g.yon olarak gelir. dugme: alttaki düğmelerin adları; oyun.dugme(sıra) çağrılır.
 const OYUNLAR = [];
 let HUD = 1; // küçük ekranda göstergeleri büyütür
 const TAU = Math.PI * 2;
@@ -44,6 +45,18 @@ class Tur {
   get ax() { const k = this.keys; return (k.r ? 1 : 0) - (k.l ? 1 : 0); }
   get ay() { const k = this.keys; return (k.d ? 1 : 0) - (k.u ? 1 : 0); }
   get hold() { return !!this.keys.act || this.ptr.down; }
+  seviye() { return this.sessiz ? 0 : this.def.oku?.() || 0; }
+  // Listeden dokunulan ya da okla seçilip boşlukla onaylanan ögeyi verir
+  sec(liste, r) {
+    if (this.yon) {
+      const d = { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] }[this.yon], a = liste.includes(this.imlec) ? this.imlec : null; this.yon = null;
+      if (!a) this.imlec = liste[0];
+      else { let en = 1e9; for (const o of liste) { const x = o.x - a.x, y = o.y - a.y, i = x * d[0] + y * d[1], k = i + Math.abs(x * d[1] + y * d[0]) * 2.5; if (i > 8 && k < en) { en = k; this.imlec = o; } } }
+    }
+    if (!this.hit) return null;
+    if (this.mode === 'key') return liste.includes(this.imlec) ? this.imlec : null;
+    this.imlec = null; const o = liste.reduce((a, b) => dist(b, this.ptr) < dist(a, this.ptr) ? b : a); return dist(o, this.ptr) < r ? o : null;
+  }
   // o nesnesini ok tuşlarıyla ya da imlece doğru yürütür
   takip(o, hiz, dt) {
     this.kahraman = o;

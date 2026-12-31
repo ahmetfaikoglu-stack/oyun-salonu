@@ -11,13 +11,16 @@ const PILOT = { // orta halli bir oyuncu gibi oynar
   yanki(g, i) { const o = g.oyun, h = yakin(o.perv, o.p); if (!h) return; let x = h.x - o.p.x, y = h.y - o.p.y; const d = Math.hypot(x, y) || 1; x /= d; y /= d; for (const k of [...o.kaya, { ...o.bay, r: 45 }]) { const m = uzak(k, o.p) - k.r; if (m < 50) { const q = (50 - m) / 28, nx = (o.p.x - k.x) / uzak(k, o.p), ny = (o.p.y - k.y) / uzak(k, o.p); x += nx * q - ny * q * .8; y += ny * q + nx * q * .8; } } const n = Math.hypot(x, y) || 1, a = Math.min(70, d + 10); git(g, o.p.x + x / n * a, o.p.y + y / n * a); if (i % 150 === 0) g.hit = true; },
   ruzgar(g) { const { m, kutu, karga } = g.oyun; let x = (kutu.x - m.x) / 60 - m.vx / 90, y = (kutu.y - m.y) / 60 - m.vy / 90; for (const k of karga) if (uzak(k, m) < 110) y += m.y < k.y ? -2 : 2; g.mode = 'key'; g.keys = { l: x < -.2, r: x > .2, u: y < .1, d: y > .6 }; },
   coban(g) { const o = g.oyun, s = yakin(o.y_.filter(s => !s.ev), o.p); if (!s) return; const d = uzak(s, o.ay); git(g, s.x + (s.x - o.ay.x) / d * 60, s.y + (s.y - o.ay.y) / d * 60); },
+  dedikodu(g) { if (g.oyun.bos()) { const e = g.oyun.oner(); if (e) { git(g, e.x, e.y); g.hit = true; } } },
+  koyun(g) { const s = g.oyun.cevap(); if (s) { git(g, s.x, s.y); g.hit = true; } },
+  kazi(g, i) { if (i % 20) return; const k = g.oyun.oner(); if (k) { git(g, k.x, k.y); g.hit = true; } },
+  karagoz(g, i) { const h = g.oyun.hedef(); git(g, h.x, h.y); if (i % 240 === 239) g.hit = true; },
   kartopu(g, i) { if (i % 45 === 0) g.oyun.coz(); }
 };
 const kar = OYUNLAR.find(o => o.id === 'kartopu');
-if (!process.argv[2] || process.argv[2] === 'kartopu') for (let L = 4; L <= 24; L++) for (let n = 0; n < 20; n++) { // her bölüm çözülebilmeli
-  const g = new Tur(kar); g.oyun.kurBolum(L); const t = g.oyun.durum(); if (t.n !== 1 || t.istenen !== L + 1) throw Error('kartopu basi ' + L);
-  for (let k = 0; k < L; k++) { g.oyun.coz(); if (g.oyun.durum().n !== k + 2) throw Error('kartopu sayimi ' + L + ' adim ' + k); }
-  for (let k = 0; k < 40; k++) g.adim(1 / 60); if (g.skor !== 1) throw Error('kartopu cozulemedi ' + L);
+if (!process.argv[2] || process.argv[2] === 'kartopu') for (let B = 1; B <= 300; B += B < 40 ? 1 : 13) for (let n = 0; n < 8; n++) { // her bölüm çözülebilmeli
+  const g = new Tur(kar, true); g.skor = B - 1; g.oyun.kurBolum(B); let k = 0; for (; k < 60 && g.skor === B - 1; k++) { g.oyun.coz(); if (g.oyun.durum().n < 1) throw Error('kartopu eridi ' + B); for (let q = 0; q < 40; q++) g.adim(1 / 60); }
+  if (g.skor !== B) throw Error('kartopu cozulemedi ' + B);
 }
 const sec = process.argv[2]; // node test.mjs golge: yalnızca o oyun
 for (const o of OYUNLAR) if (!sec || o.id === sec) for (const mod of ['pilot', 'rastgele', 'bos']) {

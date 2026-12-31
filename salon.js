@@ -11,13 +11,17 @@ const tarih = s => new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul
 const sirali = OYUNLAR.map((o, i) => [o, i]).sort((a, b) => new Date(b[0].eklendi) - new Date(a[0].eklendi) || a[1] - b[1]).map(x => x[0]);
 $('ozet').textContent = `${OYUNLAR.length} oyun · Son ekleme: ${tarih(sirali[0].eklendi)}`;
 // Posterler: her oyun birkaç saniye kendi kendine oynatılır ve o anki sahnesi çizilir
+const kuyruk = []; // posterler sırayla çizilir ki sayfa takılmasın
 for (const o of sirali) {
   const a = document.createElement('a'); a.href = '#' + o.id;
   a.innerHTML = `<canvas width="600" height="600" aria-hidden="true"></canvas><div><b>${o.ad}</b><span>${o.is}</span><time datetime="${o.eklendi}">Eklendi: ${tarih(o.eklendi)}</time></div>${Date.now() - new Date(o.eklendi) < 7 * 864e5 ? '<i>Yeni</i>' : ''}`;
   $('hall').append(a);
+  if (o.kalici) o.oku = () => oku(o.id + '.seviye');
+  kuyruk.push(() => {
   const g = new Tur(o, true);
   for (let i = 0; i < (o.demoSure || 4) * 60; i++) { o.demo?.(g, g.t); g.adim(1 / 60); }
   g.parca = []; g.ciz(a.querySelector('canvas').getContext('2d'), 1, true);
+  });
 }
 
 function boyut() {
@@ -25,13 +29,15 @@ function boyut() {
   const n = Math.round(clamp(w * Math.min(devicePixelRatio || 1, 2.5), 600, 1200)); if ($('cv').width !== n) $('cv').width = $('cv').height = n;
   HUD = clamp(520 / w, 1, 1.5); if (tur && durum !== 'oyna') tur.ciz(c, n / 600, true);
 }
+(function siradaki() { const f = kuyruk.shift(); if (f) { f(); setTimeout(siradaki, 0); } })();
+
 const ortu = (t, p, b, l = []) => { $('ol').replaceChildren(...l.map(x => { const e = document.createElement('li'); e.textContent = x; return e; })); $('ol').hidden = !l.length; $('ot').textContent = t; $('op').textContent = p; $('go').textContent = b; $('ov').hidden = false; };
 const bilgi = () => { $('sc').textContent = 'Skor ' + tur.skor + (def.can ? ' · Can ' + Math.max(0, tur.can) : ''); $('hs').textContent = 'Rekor ' + oku(def.id); };
 function ac() {
   def = OYUNLAR.find(o => '#' + o.id === location.hash) || null;
   $('hall').hidden = !!def; $('play').hidden = !def; tur = null; durum = 'yok';
   if (!def) return;
-  $('name').textContent = def.ad; $('how').textContent = parmakli ? def.dokun : def.tus; $('ek').hidden = !def.dugme; $('ek').textContent = def.dugme || '';
+  $('name').textContent = def.ad; $('how').textContent = parmakli ? def.dokun : def.tus; $('ek').hidden = !def.dugme; $('ek').replaceChildren(...(def.dugme || []).map((ad, i) => { const b = document.createElement('button'); b.className = 'b y'; b.textContent = ad; b.onclick = () => { if (durum === 'oyna') { tur.oyun.dugme(i); $('cv').focus({ preventScroll: true }); } }; return b; }));
   tur = new Tur(def); durum = 'bekle'; bilgi(); boyut(); tur.ciz(c, $('cv').width / 600, sakin);
   ortu(def.ad, def.hikaye, 'Başla', def.nasil); $('go').focus({ preventScroll: true });
 }
@@ -51,7 +57,9 @@ function kare(ts) {
   if (durum !== 'oyna') return;
   birik += dt;
   while (birik >= 1 / 60 && !tur.bitti) { tur.adim(1 / 60); birik -= 1 / 60; }
-  tur.ciz(c, $('cv').width / 600, sakin); bilgi();
+  tur.ciz(c, $('cv').width / 600, sakin);
+  if (def.kalici && tur.skor > oku(def.id + '.seviye')) { yaz(def.id + '.seviye', tur.skor); if (tur.skor > oku(def.id)) yaz(def.id, tur.skor); }
+  bilgi();
   if (tur.bitti) {
     durum = 'son'; const eski = oku(def.id), rekor = tur.skor > eski;
     if (rekor) yaz(def.id, tur.skor);
@@ -59,7 +67,6 @@ function kare(ts) {
     $('go').disabled = true; setTimeout(() => { $('go').disabled = false; if (durum === 'son') $('go').focus({ preventScroll: true }); }, 600);
   }
 }
-$('ek').onclick = () => { if (durum === 'oyna') { tur.oyun.dugme?.(); $('cv').focus({ preventScroll: true }); } };
 new ResizeObserver(boyut).observe($('frame'));
 $('go').onclick = basla; $('pause').onclick = dur;
 $('back').onclick = () => { location.hash = ''; };
