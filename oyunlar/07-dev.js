@@ -1,7 +1,7 @@
 OYUNLAR.push({
   id: 'dev', ad: 'Uyuyan Dev', is: "Dev horlarken yürü, sustuğu an taş kesil",
   eklendi: '2027-01-01T00:45:00+03:00',
-  hikaye: "Devin çorapları krallıkta dillere destan. Sen de bu gece onları çalmaya yemin etmiş bir cücesin.",
+  hikaye: "Dev, köyün bütün çoraplarını almış ve ayağına geçirmiş. Kış geliyor, sen de onları sahiplerine geri götürecek cesur cücesin.",
   nasil: [
     "Dev horlarken yürü; horultu ayak sesini bastırır. Sustuğu anda dur.",
     "Z harfleri silikleşiyorsa horultu bitmek üzeredir.",
@@ -24,7 +24,7 @@ OYUNLAR.push({
         } else uyku = Math.max(0, uyku - dt * .05);
         if (yon > 0 && x > 505) { yon = -1; g.ses(600, .15, 'triangle', 1000); g.soyle('Çorap sende, şimdi kapıya!'); }
         if (yon < 0 && x < 70) { yon = 1; g.puan(1, 90, 430); r++; mum = Math.min(60, mum + 9); uyku = Math.max(0, uyku - .25); }
-        if (uyku >= 1) g.bit('Dev tek gözünü açtı ve eksik çorapları saymaya başladı.');
+        if (uyku >= 1) g.bit('Dev tek gözünü açtı. Köy bir gece daha çorapsız kaldı.');
         if (mum <= 0) g.bit('Mum söndü. Karanlıkta dokunduğun şey kapı değildi.');
       },
       ciz(c) {

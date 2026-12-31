@@ -29,7 +29,7 @@ function boyut() {
   const n = Math.round(clamp(w * Math.min(devicePixelRatio || 1, 2.5), 600, 1200)); if ($('cv').width !== n) $('cv').width = $('cv').height = n;
   HUD = clamp(520 / w, 1, 1.5); if (tur && durum !== 'oyna') tur.ciz(c, n / 600, true);
 }
-(function siradaki() { const f = kuyruk.shift(); if (f) { f(); setTimeout(siradaki, 0); } })();
+(function siradaki() { const f = kuyruk.shift(); if (f) { try { f(); } catch (e) { console.error('Poster çizilemedi', e); } setTimeout(siradaki, 0); } })();
 
 const ortu = (t, p, b, l = []) => { $('ol').replaceChildren(...l.map(x => { const e = document.createElement('li'); e.textContent = x; return e; })); $('ol').hidden = !l.length; $('ot').textContent = t; $('op').textContent = p; $('go').textContent = b; $('ov').hidden = false; };
 const bilgi = () => { $('sc').textContent = 'Skor ' + tur.skor + (def.can ? ' · Can ' + Math.max(0, tur.can) : ''); $('hs').textContent = 'Rekor ' + oku(def.id); };
