@@ -1,0 +1,78 @@
+// Ortak motor. Her oyun OYUNLAR dizisine {id,ad,is,eklendi,hikaye,nasil[],tus,can?,kur(g),demo?(g,t)} ekler.
+// kur(g) -> {adim(dt), ciz(c), ust?(c)}. Alan 600x600 birimdir; adim saniyede 60 kez çalışır.
+const OYUNLAR = [];
+const TAU = Math.PI * 2;
+const rnd = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const pick = a => a[Math.random() * a.length | 0];
+const angDiff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
+
+// Çizim yardımcıları
+const disc = (c, x, y, r, col) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, Math.max(0, r), 0, TAU); c.fill(); };
+const oval = (c, x, y, rx, ry, col, rot = 0) => { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, rx, ry, rot, 0, TAU); c.fill(); };
+const poly = (c, pts, col) => { c.fillStyle = col; c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); c.fill(); };
+const rect = (c, x, y, w, h, col, r = 0) => { c.fillStyle = col; c.beginPath(); r ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); c.fill(); };
+const line = (c, pts, col, w) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke(); };
+const text = (c, s, x, y, size, col, al = 'center') => { c.fillStyle = col; c.font = `800 ${size}px "Baloo 2",system-ui,sans-serif`; c.textAlign = al; c.textBaseline = 'middle'; c.fillText(s, x, y); };
+const bar = (c, s, f, col) => { rect(c, 16, 16, 180, 22, '#0009', 11); rect(c, 19, 19, Math.max(16, 174 * clamp(f, 0, 1)), 16, col, 8); text(c, s, 206, 28, 17, '#fff', 'left'); };
+const star = (c, x, y, r, col, rot = 0) => poly(c, Array.from({ length: 10 }, (_, i) => { const a = rot + i * TAU / 10 - TAU / 4, q = i % 2 ? r * .48 : r; return [x + Math.cos(a) * q, y + Math.sin(a) * q]; }), col);
+
+// Ses
+const Ses = {
+  on: true, ac: null,
+  wake() { try { this.ac ??= new (window.AudioContext || window.webkitAudioContext)(); this.ac.resume(); } catch { } },
+  play(f, d = .12, type = 'triangle', to = f, v = .12) {
+    if (!this.on || !this.ac) return;
+    const t = this.ac.currentTime, o = this.ac.createOscillator(), g = this.ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + d);
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+    o.connect(g).connect(this.ac.destination); o.start(t); o.stop(t + d);
+  }
+};
+
+class Tur {
+  constructor(def, sessiz) {
+    Object.assign(this, { def, sessiz, skor: 0, can: def.can || 0, bitti: null, t: 0, shake: 0, parca: [], yazi: [], banner: null,
+      keys: {}, mode: 'ptr', ptr: { x: 300, y: 300, down: false }, hit: false });
+    this.oyun = def.kur(this);
+  }
+  ses(...a) { if (!this.sessiz) Ses.play(...a); }
+  get ax() { const k = this.keys; return (k.r ? 1 : 0) - (k.l ? 1 : 0); }
+  get ay() { const k = this.keys; return (k.d ? 1 : 0) - (k.u ? 1 : 0); }
+  get hold() { return !!this.keys.act || this.ptr.down; }
+  // o nesnesini ok tuşlarıyla ya da imlece doğru yürütür
+  takip(o, hiz, dt) {
+    let x = this.ax, y = this.ay;
+    if (this.mode === 'ptr') { const dx = this.ptr.x - o.x, dy = this.ptr.y - o.y, d = Math.hypot(dx, dy), q = d < 3 ? 0 : Math.min(1, d / 40) / d; x = dx * q; y = dy * q; }
+    else if (x && y) { x *= .707; y *= .707; }
+    const k = 1 - Math.exp(-10 * dt);
+    o.vx = (o.vx || 0) + (x * hiz - (o.vx || 0)) * k; o.vy = (o.vy || 0) + (y * hiz - (o.vy || 0)) * k;
+    o.x = clamp(o.x + o.vx * dt, 18, 582); o.y = clamp(o.y + o.vy * dt, 18, 582);
+  }
+  puan(n, x, y, col = '#fff') { this.skor += n; this.yazi.push({ s: '+' + n, x, y, t: 0, col }); this.ses(520, .16, 'triangle', 900); }
+  toz(x, y, col, n = 12, v = 160) { for (let i = 0; i < n; i++) { const a = rnd(0, TAU), q = rnd(.3, 1) * v; this.parca.push({ x, y, vx: Math.cos(a) * q, vy: Math.sin(a) * q, t: 0, r: rnd(2, 6), col }); } }
+  soyle(s) { this.banner = { s, t: 0 }; }
+  yara(neden) { this.can--; this.shake = .35; this.ses(190, .3, 'sawtooth', 60); if (this.can <= 0) this.bit(neden); }
+  bit(neden) { if (this.sessiz || this.bitti) return; this.bitti = neden; this.shake = .4; this.ses(330, .6, 'triangle', 80); }
+  adim(dt) {
+    this.t += dt; this.shake = Math.max(0, this.shake - dt);
+    this.oyun.adim(dt); this.hit = false;
+    for (const p of this.parca) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .95; p.vy *= .95; }
+    this.parca = this.parca.filter(p => p.t < .7);
+    for (const y of this.yazi) y.t += dt; this.yazi = this.yazi.filter(y => y.t < .9);
+    if (this.banner && (this.banner.t += dt) > 1.6) this.banner = null;
+  }
+  ciz(c, k, sakin) {
+    c.setTransform(k, 0, 0, k, 0, 0); c.globalAlpha = 1;
+    if (this.shake && !sakin) c.translate(rnd(-1, 1) * this.shake * 22, rnd(-1, 1) * this.shake * 22);
+    c.save(); this.oyun.ciz(c); c.restore();
+    for (const p of this.parca) { c.globalAlpha = 1 - p.t / .7; disc(c, p.x, p.y, p.r, p.col); }
+    c.globalAlpha = 1;
+    if (this.sessiz) return;
+    for (const y of this.yazi) { c.globalAlpha = 1 - y.t / .9; text(c, y.s, y.x, y.y - 20 - y.t * 40, 28, y.col); }
+    c.globalAlpha = 1; c.setTransform(k, 0, 0, k, 0, 0);
+    this.oyun.ust?.(c);
+    if (this.banner) { c.globalAlpha = clamp((1.6 - this.banner.t) * 3, 0, 1); rect(c, 100, 96, 400, 52, '#000b', 26); text(c, this.banner.s, 300, 123, 24, '#fff'); c.globalAlpha = 1; }
+  }
+}
