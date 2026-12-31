@@ -14,7 +14,7 @@ $('ozet').textContent = `${OYUNLAR.length} oyun · Son ekleme: ${tarih(sirali[0]
 const kuyruk = []; // posterler sırayla çizilir ki sayfa takılmasın
 for (const o of sirali) {
   const a = document.createElement('a'); a.href = '#' + o.id;
-  a.innerHTML = `<canvas width="600" height="600" aria-hidden="true"></canvas><div><b>${o.ad}</b><span>${o.is}</span><time datetime="${o.eklendi}">Eklendi: ${tarih(o.eklendi)}</time></div>${Date.now() - new Date(o.eklendi) < 7 * 864e5 ? '<i>Yeni</i>' : ''}`;
+  a.innerHTML = `<canvas width="600" height="600" aria-hidden="true"></canvas><div><b>${o.ad}</b><span>${o.is}</span><time datetime="${o.eklendi}">Eklendi: ${tarih(o.eklendi)}</time></div>${Date.now() - new Date(o.eklendi) < 7 * 864e5 || o.uc ? `<i>${[Date.now() - new Date(o.eklendi) < 7 * 864e5 && 'Yeni', o.uc && '3D'].filter(Boolean).join(' · ')}</i>` : ''}`;
   $('hall').append(a);
   if (o.kalici) o.oku = () => oku(o.id + '.seviye');
   kuyruk.push(() => {
@@ -88,7 +88,7 @@ let parmak = null; const P = $('play');
 const birak = e => {
   if (!parmak || e.pointerId !== parmak.id) return;
   if (tur) {
-    tur.ptr.down = false;
+    tur.ptr.down = false; if (def.direksiyon && parmak.dokunma) tur.ptr.x = tur.ptr.y = 300;
     // Kısa dokunuş: sürüklenen oyunlarda eylem, kaydırmalı oyunlarda yön seçimi
     if (e.type === 'pointerup' && durum === 'oyna' && parmak.dokunma && !parmak.kaydi && e.timeStamp - parmak.t < 300 && (def.surukle || def.kaydir)) { if (def.kaydir) konum(e); tur.hit = true; }
   }

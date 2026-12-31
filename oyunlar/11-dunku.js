@@ -2,7 +2,7 @@ OYUNLAR.push({
   eklendi: '2027-01-01T01:46:57+03:00',
   id: 'dunku', ad: 'Dünkü Ben', is: 'Geçmişin peşinde, hem de adım adım', can: 3,
   hikaye: 'Dedenin saatçi dükkânında zaman bozulmuş. Aldığın her saat, az önceki seni geri getiriyor.',
-  nasil: ['Saatleri topla. Her saatte, oraya gelirken yürüdüğün yol bir hayalete dönüşür.', 'Hayaletlerin senin yolunu sonsuza dek yürür. Kendine çarparsan can gider.', 'Zorluğu sen yaratırsın: bugün dolambaçlı yürürsen yarın başın belada.'],
+  nasil: ['Saatleri topla. Her saatte, oraya gelirken yürüdüğün yol bir hayalete dönüşür.', 'Hayaletlerin senin yolunu sonsuza dek yürür. Kendine çarparsan can gider.', 'Zorluğu sen oluşturursun: bugün dolambaçlı yürürsen yarın başın belada.'],
   dokun: 'Parmağını ekranın herhangi bir yerinde kaydır', surukle: true, tus: 'Fare: peşinden gelir · Klavye: ok tuşları', demoSure: 13,
   demo(g) { const o = g.oyun, h = o.saat, p = o.p; let x = h.x - p.x, y = h.y - p.y; const d = Math.hypot(x, y) || 1; x /= d; y /= d; for (const q of o.hay) { const m = dist(q, p); if (m < 80 && q.dogum > 1) { const k = (80 - m) / 32; x += (p.x - q.x) / m * k - (p.y - q.y) / m * k * .6; y += (p.y - q.y) / m * k + (p.x - q.x) / m * k * .6; } } const n = Math.hypot(x, y) || 1; g.ptr.x = p.x + x / n * 60; g.ptr.y = p.y + y / n * 60; },
   kur(g) {

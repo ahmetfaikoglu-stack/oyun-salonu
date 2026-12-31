@@ -1,6 +1,7 @@
 // Ortak motor. Her oyun OYUNLAR dizisine {id,ad,is,eklendi,hikaye,nasil[],tus,dokun,surukle?,kaydir?,dugme?,can?,kur(g),demo?(g,t)} ekler.
 // kur(g) -> {adim(dt), ciz(c), ust?(c)}. Alan 600x600 birimdir; adim saniyede 60 kez çalışır.
 // dokun: telefonda gösterilen kontrol yazısı. surukle: parmak iz sürer gibi çalışır, karakteri kapatmaz.
+// uc: 3D oyun (uc.js). direksiyon: parmak kalkınca yön ortaya döner.
 // kalici: skor seviyedir, cihazda saklanır ve oyun oradan devam eder (g.seviye()).
 // kaydir: parmak kaydırma g.yon olarak gelir. dugme: alttaki düğmelerin adları; oyun.dugme(sıra) çağrılır.
 const OYUNLAR = [];

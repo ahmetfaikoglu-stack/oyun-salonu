@@ -2,8 +2,8 @@
 import fs from 'fs'; import vm from 'vm';
 const grad = { addColorStop() { } };
 const c = new Proxy({}, { get: (t, k) => k in t ? t[k] : k === "measureText" ? () => ({ width: 50 }) : (...a) => { for (const v of a) if (typeof v === 'number' && !Number.isFinite(v)) throw Error('NaN ' + String(k)); return grad; }, set: (t, k, v) => (t[k] = v, true) });
-const src = ['motor.js', ...fs.readdirSync('oyunlar').sort().map(f => 'oyunlar/' + f)].map(f => fs.readFileSync(f, 'utf8')).join('\n');
-const { OYUNLAR, Tur } = vm.runInNewContext(src + ';({OYUNLAR,Tur})', { Math, console });
+const src = ['motor.js', 'uc.js', ...fs.readdirSync('oyunlar').sort().map(f => 'oyunlar/' + f)].map(f => fs.readFileSync(f, 'utf8')).join('\n');
+const { OYUNLAR, Tur } = vm.runInNewContext(src + ';U.denet=true;({OYUNLAR,Tur})', { Math, console });
 const uzak = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), yakin = (l, p) => l.slice().sort((a, b) => uzak(a, p) - uzak(b, p))[0];
 const git = (g, x, y) => { g.mode = 'ptr'; g.ptr.x = x; g.ptr.y = y; };
 const PILOT = { // orta halli bir oyuncu gibi oynar
@@ -15,6 +15,8 @@ const PILOT = { // orta halli bir oyuncu gibi oynar
   koyun(g) { const s = g.oyun.cevap(); if (s) { git(g, s.x, s.y); g.hit = true; } },
   kazi(g, i) { if (i % 20) return; const k = g.oyun.oner(); if (k) { git(g, k.x, k.y); g.hit = true; } },
   karagoz(g, i) { const h = g.oyun.hedef(); git(g, h.x, h.y); if (i % 240 === 239) g.hit = true; },
+  mimar(g, i) { if (i % 12 === 0) g.oyun.coz(); }, domino(g, i) { if (i % 60 === 0 && g.oyun.bos()) { g.oyun.coz(); g.oyun.dugme(); } }, salyangoz(g, i) { if (i % 10 === 0) g.oyun.coz(); }, ev(g, i) { if (i % 5 === 0) g.oyun.coz(); },
+  kaplumbaga(g, i) { if (i % 50 === 0) { const p = g.oyun.oner(); if (p) g.oyun.koy(p); } },
   kartopu(g, i) { if (i % 45 === 0) g.oyun.coz(); }
 };
 const kar = OYUNLAR.find(o => o.id === 'kartopu');
