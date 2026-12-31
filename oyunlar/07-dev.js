@@ -7,6 +7,7 @@ OYUNLAR.push({
     "Z harfleri silikleşiyorsa horultu bitmek üzeredir.",
     "Ayağındaki çorabı alıp kapıya dön. Her çorap muma birkaç saniye ekler."
   ],
+  dokun: "Yürümek için ekrana basılı tut, durmak için çek",
   tus: "Fare ya da parmak: basılı tutunca yürü · Klavye: boşluk", demoSure: 5.4,
   demo(g) { g.ptr.down = g.oyun.horlar(); },
   kur(g) {
@@ -50,7 +51,7 @@ OYUNLAR.push({
         poly(c, [[x - 15, y + 20], [x + 15, y + 20], [x + 9, y - 10], [x - 9, y - 10]], '#e8c23f'); disc(c, x, y - 20, 14, '#f3c6a0'); poly(c, [[x - 16, y - 24], [x + 16, y - 24], [x - s * 14, y - 54]], '#d8433a'); disc(c, x - s * 14, y - 54, 5, '#fff'); disc(c, x + s * 7, y - 20, 2.4, '#2a1010'); disc(c, x + s * 14, y - 17, 4, '#e8a884');
         if (alindi) corap(x - s * 22, y - 2, .8, renk[r % 4]);
       },
-      ust(c) { bar(c, 'Uyanma', uyku, uyku > .6 ? '#ff5a4f' : '#ffd23f'); text(c, 'Mum ' + Math.ceil(Math.max(0, mum)) + ' sn', 584, 28, 22, mum < 10 ? '#ffb0a0' : '#fff', 'right'); }
+      ust(c) { bar(c, 'Uyanma', uyku, uyku > .6 ? '#ff5a4f' : '#ffd23f'); text(c, 'Mum ' + Math.ceil(Math.max(0, mum)) + ' sn', 584, 28 * HUD, 22 * HUD, mum < 10 ? '#ffb0a0' : '#fff', 'right'); }
     };
   }
 });

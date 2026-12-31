@@ -3,6 +3,7 @@ const $ = i => document.getElementById(i), c = $('cv').getContext('2d');
 const sakin = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const oku = id => { try { return +localStorage.getItem('salon.' + id) || 0; } catch { return 0; } };
 const yaz = (id, v) => { try { localStorage.setItem('salon.' + id, v); } catch { } };
+const parmakli = matchMedia('(pointer:coarse)').matches;
 let def = null, tur = null, durum = 'yok', son = 0, birik = 0;
 
 // Eklenme zamanı her yerde Türkiye saatiyle gösterilir
@@ -19,19 +20,25 @@ for (const o of sirali) {
   g.parca = []; g.ciz(a.querySelector('canvas').getContext('2d'), 1, true);
 }
 
+function boyut() {
+  const w = $('frame').clientWidth; if (!w) return;
+  const n = Math.round(clamp(w * Math.min(devicePixelRatio || 1, 2.5), 600, 1200)); if ($('cv').width !== n) $('cv').width = $('cv').height = n;
+  HUD = clamp(520 / w, 1, 1.5); if (tur && durum !== 'oyna') tur.ciz(c, n / 600, true);
+}
 const ortu = (t, p, b, l = []) => { $('ol').replaceChildren(...l.map(x => { const e = document.createElement('li'); e.textContent = x; return e; })); $('ol').hidden = !l.length; $('ot').textContent = t; $('op').textContent = p; $('go').textContent = b; $('ov').hidden = false; };
 const bilgi = () => { $('sc').textContent = 'Skor ' + tur.skor + (def.can ? ' · Can ' + Math.max(0, tur.can) : ''); $('hs').textContent = 'Rekor ' + oku(def.id); };
 function ac() {
   def = OYUNLAR.find(o => '#' + o.id === location.hash) || null;
   $('hall').hidden = !!def; $('play').hidden = !def; tur = null; durum = 'yok';
   if (!def) return;
-  $('name').textContent = def.ad; $('how').textContent = def.tus;
-  tur = new Tur(def); durum = 'bekle'; bilgi(); tur.ciz(c, 2, sakin);
+  $('name').textContent = def.ad; $('how').textContent = parmakli ? def.dokun : def.tus; $('ek').hidden = !def.dugme; $('ek').textContent = def.dugme || '';
+  tur = new Tur(def); durum = 'bekle'; bilgi(); boyut(); tur.ciz(c, $('cv').width / 600, sakin);
   ortu(def.ad, def.hikaye, 'Başla', def.nasil); $('go').focus({ preventScroll: true });
 }
 function basla() {
   Ses.wake();
   if (durum !== 'dur') tur = new Tur(def);
+  parmak = null; boyut();
   durum = 'oyna'; birik = 0; $('ov').hidden = true; $('cv').focus({ preventScroll: true });
 }
 function dur() {
@@ -44,7 +51,7 @@ function kare(ts) {
   if (durum !== 'oyna') return;
   birik += dt;
   while (birik >= 1 / 60 && !tur.bitti) { tur.adim(1 / 60); birik -= 1 / 60; }
-  tur.ciz(c, 2, sakin); bilgi();
+  tur.ciz(c, $('cv').width / 600, sakin); bilgi();
   if (tur.bitti) {
     durum = 'son'; const eski = oku(def.id), rekor = tur.skor > eski;
     if (rekor) yaz(def.id, tur.skor);
@@ -52,6 +59,8 @@ function kare(ts) {
     $('go').disabled = true; setTimeout(() => { $('go').disabled = false; if (durum === 'son') $('go').focus({ preventScroll: true }); }, 600);
   }
 }
+$('ek').onclick = () => { if (durum === 'oyna') { tur.oyun.dugme?.(); $('cv').focus({ preventScroll: true }); } };
+new ResizeObserver(boyut).observe($('frame'));
 $('go').onclick = basla; $('pause').onclick = dur;
 $('back').onclick = () => { location.hash = ''; };
 $('snd').onclick = () => { Ses.on = !Ses.on; $('snd').textContent = Ses.on ? 'Ses açık' : 'Ses kapalı'; if (durum === 'oyna') $('cv').focus(); };
@@ -67,9 +76,43 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { const k = TUS[e.code]; if (k && tur) tur.keys[k] = false; });
 const konum = e => { const r = $('cv').getBoundingClientRect(); tur.ptr.x = (e.clientX - r.left) / r.width * 600; tur.ptr.y = (e.clientY - r.top) / r.height * 600; tur.mode = 'ptr'; };
-$('cv').addEventListener('pointerdown', e => { if (durum !== 'oyna') return; $('cv').setPointerCapture(e.pointerId); konum(e); tur.ptr.down = true; tur.hit = true; });
-$('cv').addEventListener('pointermove', e => { if (durum === 'oyna') konum(e); });
-for (const n of ['pointerup', 'pointercancel']) $('cv').addEventListener(n, () => { if (tur) tur.ptr.down = false; });
+// Oyun ekranının tamamı dokunma alanıdır: parmak, oyun karesinin altında da çalışır
+let parmak = null; const P = $('play');
+const birak = e => {
+  if (!parmak || e.pointerId !== parmak.id) return;
+  if (tur) {
+    tur.ptr.down = false;
+    // Kısa dokunuş: sürüklenen oyunlarda eylem, kaydırmalı oyunlarda yön seçimi
+    if (e.type === 'pointerup' && durum === 'oyna' && parmak.dokunma && !parmak.kaydi && e.timeStamp - parmak.t < 300 && (def.surukle || def.kaydir)) { if (def.kaydir) konum(e); tur.hit = true; }
+  }
+  parmak = null;
+};
+P.addEventListener('pointerdown', e => {
+  if (durum !== 'oyna' || e.target.closest('button,#ov')) return;
+  const dokunma = e.pointerType !== 'mouse';
+  if (parmak) { if (def.surukle) tur.hit = true; return; } // ikinci parmak: eylem
+  if (!dokunma && e.target !== $('cv')) return;
+  P.setPointerCapture(e.pointerId);
+  parmak = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: e.timeStamp, dokunma, kaydi: false };
+  if (dokunma && (def.surukle || def.kaydir)) return;
+  konum(e); tur.ptr.down = true; tur.hit = true;
+});
+P.addEventListener('pointermove', e => {
+  if (durum !== 'oyna') return;
+  if (e.pointerType === 'mouse') { if (parmak || e.target === $('cv')) konum(e); return; }
+  if (!parmak || e.pointerId !== parmak.id) return;
+  if (Math.hypot(e.clientX - parmak.x0, e.clientY - parmak.y0) > 12) parmak.kaydi = true;
+  const dx = e.clientX - parmak.x, dy = e.clientY - parmak.y;
+  if (def.kaydir) { // ilk adım 24 pikselde; parmak kalkmadan sonraki adımlar 60 pikselde bir
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < (parmak.adim ? 60 : 24)) return;
+    parmak.adim = true;
+    tur.yon = Math.abs(dx) > Math.abs(dy) ? dx > 0 ? 'r' : 'l' : dy > 0 ? 'd' : 'u';
+  } else if (def.surukle) { const k = 600 / $('cv').clientWidth; tur.surukle(dx * k, dy * k); }
+  else konum(e);
+  parmak.x = e.clientX; parmak.y = e.clientY;
+});
+for (const n of ['pointerup', 'pointercancel']) P.addEventListener(n, birak);
+P.addEventListener('contextmenu', e => e.preventDefault()); // uzun basınca menü açılmasın
 addEventListener('blur', () => { if (durum === 'oyna') dur(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && durum === 'oyna') dur(); });
 addEventListener('hashchange', ac);

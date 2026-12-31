@@ -7,6 +7,7 @@ OYUNLAR.push({
     "Her pervane 1 puan. Hepsini yiyince yeni mağaraya geçersin.",
     "Baykuş son bağırdığın yere uçar. Seslen ve hemen uzaklaş."
   ],
+  dokun: "Kaydırarak uç. Seslenmek için kısaca dokun ya da ikinci parmağını kullan", surukle: true,
   tus: "Fare ya da parmak: uç, tıklayınca seslen · Klavye: ok tuşları ve boşluk", demoSure: 4,
   demo(g, t) { g.ptr.x = 300; g.ptr.y = 320; if (Math.abs(t - 3.1) < .009) g.hit = true; },
   kur(g) {
@@ -20,12 +21,13 @@ OYUNLAR.push({
     const sesle = () => { dalga.push({ x: p.x, y: p.y, r: 10 }); soguk = .55; bay.hx = p.x; bay.hy = p.y; g.ses(1500, .3, 'sine', 500, .1); };
     magara(); sesle(); bay.hx = 560; bay.hy = 40;
     return {
+      p, bay, get kaya() { return kaya; }, get perv() { return perv; },
       adim(dt) {
         g.takip(p, 175, dt); soguk -= dt; bag -= dt;
         if (g.hit && soguk < 0) sesle();
         for (const d of dalga) { const e = d.r; d.r += 430 * dt; for (const q of [...kaya, ...perv, bay]) { const m = Math.hypot(q.x - d.x, q.y - d.y); if (m >= e && m < d.r) q.g = 1; } }
         dalga = dalga.filter(d => d.r < 420);
-        for (const q of [...kaya, ...perv, bay]) q.g = Math.max(0, (q.g || 0) - dt * .42);
+        for (const q of [...kaya, ...perv, bay]) q.g = Math.max(0, (q.g || 0) - dt * .3);
         const m = Math.hypot(bay.hx - bay.x, bay.hy - bay.y), v = 82 + Math.min(70, g.skor * 2.5);
         if (m > 4) { bay.x += (bay.hx - bay.x) / m * v * dt; bay.y += (bay.hy - bay.y) / m * v * dt; }
         for (const k of kaya) { const d = dist(k, p); if (d < k.r + 11) { const nx = (p.x - k.x) / (d || 1), ny = (p.y - k.y) / (d || 1); p.x = k.x + nx * (k.r + 12); p.y = k.y + ny * (k.r + 12); k.g = 1; if (bag < 0) { bag = 1.3; p.vx = nx * 260; p.vy = ny * 260; g.yara('Kayalar sandığından daha yakındı.'); } } }

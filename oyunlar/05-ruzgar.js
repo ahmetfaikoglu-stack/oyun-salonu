@@ -7,6 +7,7 @@ OYUNLAR.push({
     "Mektubu kırmızı posta kutusuna ulaştır; kutu her teslimattan sonra yer değiştirir.",
     "Yere düşen ya da kargaya kapılan mektup bir can götürür."
   ],
+  dokun: "Mektubun yakınında parmağını sürükleyerek rüzgâr çiz",
   tus: "Fare ya da parmak: basılı tutup sürükle · Klavye: ok tuşlarıyla üfle", demoSure: 2.2,
   demo(g, t) { g.ptr.down = t > .8; g.ptr.x = 60 + (t - .8) * 230; g.ptr.y = 330 - Math.sin((t - .8) * 1.9) * 120; },
   kur(g) {
@@ -15,6 +16,7 @@ OYUNLAR.push({
     yeni();
     const ev = [[0, 130, 470, '#d9674a'], [120, 110, 510, '#e8a04c'], [225, 130, 480, '#c9506a'], [350, 100, 515, '#e8a04c'], [445, 160, 485, '#d9674a']];
     return {
+      kutu, get m() { return m; }, get karga() { return karga; },
       adim(dt) {
         const p = g.ptr;
         if (p.down) {
@@ -22,7 +24,7 @@ OYUNLAR.push({
           else onceki = { x: p.x, y: p.y };
         } else onceki = null;
         for (const e of es) e.t += dt; es = es.filter(e => e.t < .9);
-        let fx = 0, fy = 0; for (const e of es) { const d = dist(e, m); if (d < 105) { const q = (1 - d / 105) * (1 - e.t / .9); fx += e.dx * q; fy += e.dy * q; } }
+        let fx = 0, fy = 0; for (const e of es) { const d = dist(e, m); if (d < 125) { const q = (1 - d / 125) * (1 - e.t / .9); fx += e.dx * q; fy += e.dy * q; } }
         const F = Math.hypot(fx, fy), k = F > 1.6 ? 1.6 / F : 1;
         m.vx += (fx * k * 620 + g.ax * 330 - m.vx * 1.1) * dt; m.vy += (fy * k * 620 + g.ay * 330 + 72 - m.vy * 1.1) * dt;
         m.x += m.vx * dt; m.y += m.vy * dt; m.a = clamp(m.vx / 300, -.7, .7) + Math.sin(g.t * 3) * .12;

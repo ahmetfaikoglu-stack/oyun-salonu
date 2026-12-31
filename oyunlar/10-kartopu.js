@@ -7,6 +7,7 @@ OYUNLAR.push({
     "Kardan adama tam istediği boyda ulaş. Fazlası da eksiği de geri çevrilir.",
     "Tıkandığında \"Baştan al\" ile bölümü yeniden dene. Süre işlemeye devam eder."
   ],
+  dokun: "Topu götürmek için parmağını o yöne kaydır", kaydir: true, dugme: 'Baştan al',
   tus: "Fare ya da parmak: gideceğin yöne dokun · Klavye: ok tuşları", demoSure: 1.2,
   demo(g, t) { if (t < .02) g.oyun.kurBolum(8); const k = Math.round(t * 60); if (k === 20 || k === 45) g.oyun.ipucu(); },
   kur(g) {
@@ -37,13 +38,12 @@ OYUNLAR.push({
       if (top_.n < 1) { g.soyle('Kartopu eridi'); sal = .4; geri(); }
     };
     return {
-      kurBolum, ipucu() { const h = cozum.shift(); if (cozum.length) for (const k in D) if (top_.x + D[k][0] === h[0] && top_.y + D[k][1] === h[1]) return yuru(k); },
+      kurBolum, dugme: () => geri(), coz() { const h = cozum.shift(); for (const k in D) if (h && top_.x + D[k][0] === h[0] && top_.y + D[k][1] === h[1]) return yuru(k); }, ipucu() { const h = cozum.shift(); if (cozum.length) for (const k in D) if (top_.x + D[k][0] === h[0] && top_.y + D[k][1] === h[1]) return yuru(k); },
       adim(dt) {
         sure -= dt; sal = Math.max(0, sal - dt);
         if (g.yon) { yuru(g.yon); g.yon = null; }
         else if (g.hit && g.mode === 'ptr') {
-          if (g.ptr.x > 440 && g.ptr.y < 62) geri();
-          else { const dx = g.ptr.x - (X0 + top_.x * S + 41), dy = g.ptr.y - (Y0 + top_.y * S + 41); if (Math.hypot(dx, dy) > 24) yuru(Math.abs(dx) > Math.abs(dy) ? dx > 0 ? 'r' : 'l' : dy > 0 ? 'd' : 'u'); }
+          { const dx = g.ptr.x - (X0 + top_.x * S + 41), dy = g.ptr.y - (Y0 + top_.y * S + 41); if (Math.hypot(dx, dy) > 24) yuru(Math.abs(dx) > Math.abs(dy) ? dx > 0 ? 'r' : 'l' : dy > 0 ? 'd' : 'u'); }
         }
         const k = 1 - Math.exp(-18 * dt); top_.px += (top_.x - top_.px) * k; top_.py += (top_.y - top_.py) * k;
         if (sure <= 0) g.bit('Güneş çıktı. Bugün ' + g.skor + ' kardan adam kafasına kavuştu.');
@@ -59,7 +59,7 @@ OYUNLAR.push({
         });
         const r = Math.min(34, 17 + top_.n * 1.6), x = X0 + top_.px * S + 41, y = Y0 + top_.py * S + 41; oval(c, x + 4, y + r * .8, r, r * .35, '#2a6c8c55'); disc(c, x, y, r, '#b9d5e6'); disc(c, x - 2, y - 3, r * .9, '#f4fafd'); text(c, top_.n, x, y + 1, 24, '#1d4d68');
       },
-      ust(c) { bar(c, Math.ceil(Math.max(0, sure)) + ' sn', sure / 75, sure < 12 ? '#ff5a4f' : '#ffd23f'); rect(c, 440, 12, 144, 46, '#1d4d68', 12); text(c, 'Baştan al', 512, 36, 21, '#fff'); }
+      ust(c) { bar(c, Math.ceil(Math.max(0, sure)) + ' sn', sure / 75, sure < 12 ? '#ff5a4f' : '#ffd23f'); }
     };
   }
 });

@@ -7,6 +7,7 @@ OYUNLAR.push({
     "Tepsiye zamanla yeni bardaklar eklenir. Bardak çoğaldıkça puan hızlanır.",
     "Üç bardak düşerse mesai biter."
   ],
+  dokun: "Parmağını sola ve sağa götür, tepsi o yana eğilsin",
   tus: "Fare ya da parmak: sola ve sağa götürerek eğ · Klavye: sol ve sağ ok", demoSure: 14,
   demo(g) { const o = g.oyun; g.ptr.x = 300 + 260 * clamp(-o.sal() / .5 - (o.ort() * .004 + o.hiz() * .006), -1, 1); },
   kur(g) {

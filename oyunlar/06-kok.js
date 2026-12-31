@@ -7,6 +7,7 @@ OYUNLAR.push({
     "Su sürekli azalır. Damlalara uğramayı ihmal etme.",
     "Taşa çarparsan ya da susuz kalırsan oyun biter. Skorun, indiğin derinliktir."
   ],
+  dokun: "Parmağını sola ya da sağa götür, kök o yana kıvrılsın",
   tus: "Fare ya da parmak: kök o yöne kıvrılır · Klavye: sol ve sağ ok", demoSure: 5,
   demo(g) { g.oyun.pilot(); },
   kur(g) {
@@ -20,7 +21,7 @@ OYUNLAR.push({
     return {
       pilot() { let en = -1e9, x = 300; for (let i = 30; i < 580; i += 25) { let s = -Math.abs(i - u.x) * .3; for (const t of tas) if (t.y > u.y - 20 && t.y < u.y + 170 && Math.abs(t.x - i) < t.r + 34) s -= 300; for (const d of damla) if (d.y > u.y && d.y < u.y + 220) s += Math.max(0, 60 - Math.abs(d.x - i)); if (s > en) { en = s; x = i; } } g.mode = 'ptr'; g.ptr.x = x; g.ptr.y = u.y - cam + 90; },
       adim(dt) {
-        const hiz = 118 + Math.min(110, u.y / 60);
+        const hiz = 100 + Math.min(110, u.y / 60);
         if (g.mode === 'key') a = clamp(a - g.ax * 3 * dt, .25, Math.PI - .25);
         else a += clamp(angDiff(clamp(Math.atan2(Math.max(20, g.ptr.y + cam - u.y), g.ptr.x - u.x), .25, Math.PI - .25), a), -3.4 * dt, 3.4 * dt);
         u.x += Math.cos(a) * hiz * dt; u.y += Math.sin(a) * hiz * dt; u.x = clamp(u.x, 14, 586);

@@ -7,6 +7,7 @@ OYUNLAR.push({
     "Hilale giren yıldız güvendedir ve 1 puan getirir. Sürü tamamlanınca süre kazanırsın.",
     "Gezinen kara delik, yakınından geçen yıldızı yutar."
   ],
+  dokun: "Ekranın herhangi bir yerinde parmağını kaydır, kuyrukluyıldız o yöne gider", surukle: true,
   tus: "Fare ya da parmak: kuyrukluyıldız peşinden gelir · Klavye: ok tuşları", demoSure: 1.6,
   demo(g, t) { g.ptr.x = 300 + Math.cos(t * 2) * 190; g.ptr.y = 330 + Math.sin(t * 2) * 170; },
   kur(g) {
@@ -14,6 +15,7 @@ OYUNLAR.push({
     const yeni = () => { dalga++; y_ = []; ay.x = rnd(140, 460); ay.y = rnd(170, 440); while (y_.length < 4 + Math.min(8, dalga)) { const q = { x: rnd(50, 550), y: rnd(80, 550), vx: 0, vy: 0, f: rnd(0, 9), c: pick(['#ffe27a', '#ffb38a', '#fff']) }; if (dist(q, ay) > R + 50 && dist(q, del) > 90) y_.push(q); } };
     yeni();
     return {
+      p, ay, del, get y_() { return y_; },
       adim(dt) {
         sure -= dt; g.takip(p, 300, dt); kuyruk.unshift([p.x, p.y]); kuyruk.length = Math.min(kuyruk.length, 22);
         const dv = 1 + dalga * .12; del.x += del.vx * dv * dt; del.y += del.vy * dv * dt; if (del.x < 50 || del.x > 550) del.vx = Math.abs(del.vx) * (del.x < 300 ? 1 : -1); if (del.y < 80 || del.y > 550) del.vy = Math.abs(del.vy) * (del.y < 300 ? 1 : -1);

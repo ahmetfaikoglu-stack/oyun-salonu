@@ -1,15 +1,25 @@
 // node test.mjs: her oyunu sahte tuvalde çalıştırır (demo pilotu, rastgele girdi, hareketsiz)
 import fs from 'fs'; import vm from 'vm';
 const grad = { addColorStop() { } };
-const c = new Proxy({}, { get: (t, k) => k in t ? t[k] : (...a) => { for (const v of a) if (typeof v === 'number' && !Number.isFinite(v)) throw Error('NaN ' + String(k)); return grad; }, set: (t, k, v) => (t[k] = v, true) });
+const c = new Proxy({}, { get: (t, k) => k in t ? t[k] : k === "measureText" ? () => ({ width: 50 }) : (...a) => { for (const v of a) if (typeof v === 'number' && !Number.isFinite(v)) throw Error('NaN ' + String(k)); return grad; }, set: (t, k, v) => (t[k] = v, true) });
 const src = ['motor.js', ...fs.readdirSync('oyunlar').sort().map(f => 'oyunlar/' + f)].map(f => fs.readFileSync(f, 'utf8')).join('\n');
 const { OYUNLAR, Tur } = vm.runInNewContext(src + ';({OYUNLAR,Tur})', { Math, console });
-for (const o of OYUNLAR) for (const mod of ['demo', 'rastgele', 'bos']) {
+const uzak = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), yakin = (l, p) => l.slice().sort((a, b) => uzak(a, p) - uzak(b, p))[0];
+const git = (g, x, y) => { g.mode = 'ptr'; g.ptr.x = x; g.ptr.y = y; };
+const PILOT = { // orta halli bir oyuncu gibi oynar
+  golge(g) { const o = g.oyun, b = yakin(o.bulut, o.p); if (o.erime > .5) o.kac = 1; if (o.erime < .12) o.kac = 0; const h = o.kac || !o.kiraz.length ? b : yakin(o.kiraz, o.p); git(g, h.x, h.y); },
+  yanki(g, i) { const o = g.oyun, h = yakin(o.perv, o.p); if (!h) return; let x = h.x - o.p.x, y = h.y - o.p.y; const d = Math.hypot(x, y) || 1; x /= d; y /= d; for (const k of [...o.kaya, { ...o.bay, r: 45 }]) { const m = uzak(k, o.p) - k.r; if (m < 50) { const q = (50 - m) / 28, nx = (o.p.x - k.x) / uzak(k, o.p), ny = (o.p.y - k.y) / uzak(k, o.p); x += nx * q - ny * q * .8; y += ny * q + nx * q * .8; } } const n = Math.hypot(x, y) || 1, a = Math.min(70, d + 10); git(g, o.p.x + x / n * a, o.p.y + y / n * a); if (i % 150 === 0) g.hit = true; },
+  ruzgar(g) { const { m, kutu, karga } = g.oyun; let x = (kutu.x - m.x) / 60 - m.vx / 90, y = (kutu.y - m.y) / 60 - m.vy / 90; for (const k of karga) if (uzak(k, m) < 110) y += m.y < k.y ? -2 : 2; g.mode = 'key'; g.keys = { l: x < -.2, r: x > .2, u: y < .1, d: y > .6 }; },
+  coban(g) { const o = g.oyun, s = yakin(o.y_.filter(s => !s.ev), o.p); if (!s) return; const d = uzak(s, o.ay); git(g, s.x + (s.x - o.ay.x) / d * 60, s.y + (s.y - o.ay.y) / d * 60); },
+  kartopu(g, i) { if (i % 45 === 0) g.oyun.coz(); }
+};
+const sec = process.argv[2]; // node test.mjs golge: yalnızca o oyun
+for (const o of OYUNLAR) if (!sec || o.id === sec) for (const mod of ['pilot', 'rastgele', 'bos']) {
   const s = [], t = [];
   for (let n = 0; n < 15; n++) {
     const g = new Tur(o); let i = 0;
     for (; i < 60 * 180 && !g.bitti; i++) {
-      if (mod === 'demo') o.demo(g, g.t);
+      if (mod === 'pilot') (PILOT[o.id] || (() => o.demo(g, g.t)))(g, i);
       if (mod === 'rastgele' && i % 20 === 0) { if (Math.random() < .5) { g.ptr.x = Math.random() * 600; g.ptr.y = Math.random() * 600; g.ptr.down = Math.random() < .5; g.mode = 'ptr'; g.hit = Math.random() < .5; } else { const k = 'lrud'[Math.random() * 4 | 0]; g.keys = { [k]: true }; g.yon = k; g.mode = 'key'; } }
       g.adim(1 / 60); if (i % 10 === 0) g.ciz(c, 2);
     }

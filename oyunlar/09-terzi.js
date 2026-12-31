@@ -7,6 +7,7 @@ OYUNLAR.push({
     "İğneyi ilmeklerin içinden geçir. Tam ortasından geçersen 2 puan alırsın.",
     "Üç ilmek kaçırırsan dikiş baştan aşağı sökülür."
   ],
+  dokun: "Basılı tut: iğne yükselir. Bırak: alçalır",
   tus: "Fare ya da parmak: basılı tut · Klavye: boşluk", demoSure: 5,
   demo(g) { const h = g.oyun.sonraki(); g.ptr.down = h && g.oyun.i.y + g.oyun.i.v * .22 > h.y; },
   kur(g) {
@@ -41,7 +42,7 @@ OYUNLAR.push({
         c.save(); c.translate(i.x, i.y); c.rotate(i.v / 520); poly(c, [[-26, -4], [-20, -8], [26, -4], [66, 0], [26, 4], [-20, 8], [-26, 4]], '#e4ebf2'); poly(c, [[-24, 5], [26, 1], [66, 0], [26, 4], [-20, 8]], '#93a3b8'); oval(c, -12, 0, 7, 2.6, '#2c3a8c'); c.restore();
         disc(c, i.x - 12, i.y, 3, '#ff6f61');
       },
-      ust(c) { if (seri > 2) text(c, seri + ' ilmek üst üste', 300, 32, 22, '#fff'); }
+      ust(c) { if (seri > 2) text(c, seri + ' ilmek üst üste', 300, 32, 22 * HUD, '#fff'); }
     };
   }
 });

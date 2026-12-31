@@ -7,6 +7,7 @@ OYUNLAR.push({
     "Yeşil hayalet gemileri karanlıkta bırak. Uyanan hayalet doğruca fenere saldırır.",
     "Kayalığa çarpan her gemi bir can götürür."
   ],
+  dokun: "Işığı çevirmek için geminin olduğu yöne dokun ya da parmağını gezdir",
   tus: "Fare ya da parmak: ışığı çevir · Klavye: sol ve sağ ok", demoSure: 9,
   demo(g) { const s = g.oyun.gemi.find(s => !s.hayalet && !s.don); if (s) { g.ptr.x = s.x; g.ptr.y = s.y; } },
   kur(g) {
