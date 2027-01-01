@@ -4,6 +4,10 @@ const sakin = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const oku = id => { try { return +localStorage.getItem('salon.' + id) || 0; } catch { return 0; } };
 const yaz = (id, v) => { try { localStorage.setItem('salon.' + id, v); } catch { } };
 const parmakli = matchMedia('(pointer:coarse)').matches;
+// Salondaki türler; eski oyunlarınki burada, yenilerinki kendi dosyasında
+for (const [t, l] of Object.entries({
+  Bulmaca: 'golge yanki kok terzi kartopu dunku bukalemun nilufer kazi karinca mimar domino salyangoz ev bavul su penguen ikiz aci',
+  Beceri: 'fener ruzgar cayci dev coban koyun kure gezegen kaplumbaga balon mantar tren yumak ahtapot zurafa kuyruk', Sakin: 'karagoz esneme ay balina comlek' })) for (const o of OYUNLAR) if (!o.tur && l.split(' ').includes(o.id)) o.tur = t;
 let def = null, tur = null, durum = 'yok', son = 0, birik = 0;
 
 // Eklenme zamanı her yerde Türkiye saatiyle gösterilir
@@ -11,25 +15,33 @@ const tarih = s => new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul
 const sirali = OYUNLAR.map((o, i) => [o, i]).sort((a, b) => new Date(b[0].eklendi) - new Date(a[0].eklendi) || a[1] - b[1]).map(x => x[0]);
 $('ozet').textContent = `${OYUNLAR.length} oyun · Son ekleme: ${tarih(sirali[0].eklendi)}`;
 // Posterler: her oyun birkaç saniye kendi kendine oynatılır ve o anki sahnesi çizilir
-const kuyruk = []; // posterler sırayla çizilir ki sayfa takılmasın
+const kuyruk = [], kartlar = []; let ciziyor = false; // posterler ekrana yaklaşınca, sırayla çizilir ki sayfa takılmasın
+const siradaki = () => { const f = kuyruk.shift(); ciziyor = !!f; if (!f) return; try { f(); } catch (e) { console.error('Poster çizilemedi', e); } setTimeout(siradaki, 0); };
+const goz = new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) { goz.unobserve(e.target); kuyruk.push(e.target.poster); } if (!ciziyor) siradaki(); }, { rootMargin: '500px' });
 for (const o of sirali) {
   const a = document.createElement('a'); a.href = '#' + o.id;
-  a.innerHTML = `<canvas width="600" height="600" aria-hidden="true"></canvas><div><b>${o.ad}</b><span>${o.is}</span><time datetime="${o.eklendi}">Eklendi: ${tarih(o.eklendi)}</time></div>${Date.now() - new Date(o.eklendi) < 7 * 864e5 || o.uc ? `<i>${[Date.now() - new Date(o.eklendi) < 7 * 864e5 && 'Yeni', o.uc && '3D'].filter(Boolean).join(' · ')}</i>` : ''}`;
-  $('hall').append(a);
+  a.innerHTML = `<canvas width="480" height="480" aria-hidden="true"></canvas><div><b>${o.ad}</b><span>${o.is}</span><time datetime="${o.eklendi}">${o.tur} · Eklendi: ${tarih(o.eklendi)}</time></div>${Date.now() - new Date(o.eklendi) < 7 * 864e5 || o.uc ? `<i>${[Date.now() - new Date(o.eklendi) < 7 * 864e5 && 'Yeni', o.uc && '3D'].filter(Boolean).join(' · ')}</i>` : ''}`;
+  $('hall').append(a); kartlar.push({ o, a });
   if (o.kalici) o.oku = () => oku(o.id + '.seviye');
-  kuyruk.push(() => {
+  a.poster = () => {
   const g = new Tur(o, true);
   for (let i = 0; i < (o.demoSure || 4) * 60; i++) { o.demo?.(g, g.t); g.adim(1 / 60); }
-  g.parca = []; g.ciz(a.querySelector('canvas').getContext('2d'), 1, true);
-  });
+  g.parca = []; g.ciz(a.querySelector('canvas').getContext('2d'), .8, true);
+  };
+  goz.observe(a);
 }
+// Arama ve tür seçimi
+let turu = 'Hepsi'; const duz = s => s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
+const suz = () => { const q = duz($('ara').value.trim()); let n = 0; for (const { o, a } of kartlar) { a.hidden = !((turu === 'Hepsi' || turu === o.tur || turu === '3D' && o.uc) && duz([o.ad, o.is, o.tur, o.hikaye].join(' ')).includes(q)); if (!a.hidden) n++; } $('bos').hidden = n > 0; };
+$('turler').append(...['Hepsi', 'Bulmaca', 'Beceri', 'Strateji', 'Sakin', '3D'].map(t => { const b = document.createElement('button'); b.textContent = t; b.setAttribute('aria-pressed', t === turu); b.onclick = () => { turu = t; for (const k of $('turler').children) k.setAttribute('aria-pressed', k === b); suz(); }; return b; }));
+$('ara').oninput = suz;
+$('rast').onclick = () => { location.hash = pick(OYUNLAR).id; };
 
 function boyut() {
   const w = $('frame').clientWidth; if (!w) return;
   const n = Math.round(clamp(w * Math.min(devicePixelRatio || 1, 2.5), 600, 1200)); if ($('cv').width !== n) $('cv').width = $('cv').height = n;
   HUD = clamp(520 / w, 1, 1.5); if (tur && durum !== 'oyna') tur.ciz(c, n / 600, true);
 }
-(function siradaki() { const f = kuyruk.shift(); if (f) { try { f(); } catch (e) { console.error('Poster çizilemedi', e); } setTimeout(siradaki, 0); } })();
 
 const ortu = (t, p, b, l = []) => { $('ol').replaceChildren(...l.map(x => { const e = document.createElement('li'); e.textContent = x; return e; })); $('ol').hidden = !l.length; $('ot').textContent = t; $('op').textContent = p; $('go').textContent = b; $('ov').hidden = false; };
 const bilgi = () => { $('sc').textContent = 'Skor ' + tur.skor + (def.can ? ' · Can ' + Math.max(0, tur.can) : ''); $('hs').textContent = 'Rekor ' + oku(def.id); };
@@ -48,7 +60,7 @@ function basla() {
   durum = 'oyna'; birik = 0; $('ov').hidden = true; $('cv').focus({ preventScroll: true });
 }
 function dur() {
-  if (durum === 'oyna') { durum = 'dur'; tur.keys = {}; tur.ptr.down = false; ortu('Mola', 'Oyun seni bekliyor.', 'Devam et', def.nasil); }
+  if (durum === 'oyna') { durum = 'dur'; tur.keys = {}; tur.ptr.down = false; if (tur.dok) tur.dok = {}; ortu('Mola', 'Oyun seni bekliyor.', 'Devam et', def.nasil); }
   else if (durum === 'dur') basla();
 }
 function kare(ts) {
@@ -86,6 +98,7 @@ const konum = e => { const r = $('cv').getBoundingClientRect(); tur.ptr.x = (e.c
 // Oyun ekranının tamamı dokunma alanıdır: parmak, oyun karesinin altında da çalışır
 let parmak = null; const P = $('play'), cevirir = () => def.cevir || tur.oyun.bakis?.();
 const birak = e => {
+  if (tur?.dok) delete tur.dok[e.pointerId];
   if (!parmak || e.pointerId !== parmak.id) return;
   if (tur) {
     tur.ptr.down = false; if (def.direksiyon && parmak.dokunma) tur.ptr.x = tur.ptr.y = 300;
@@ -96,9 +109,11 @@ const birak = e => {
 };
 P.addEventListener('pointerdown', e => {
   if (durum !== 'oyna' || e.target.closest('button,#ov')) return;
-  const dokunma = e.pointerType !== 'mouse';
-  if (parmak) { if (def.surukle) tur.hit = true; return; } // ikinci parmak: eylem
-  if (!dokunma && e.target !== $('cv')) return;
+  const dokunma = e.pointerType !== 'mouse' || !!def.fareKaydir;
+  if (e.pointerType === 'mouse' && e.target !== $('cv')) return;
+  // Çok parmaklı oyunlarda her parmak ayrı sayılır
+  if (def.coklu) { P.setPointerCapture(e.pointerId); const r = $('cv').getBoundingClientRect(); (tur.dok ??= {})[e.pointerId] = (e.clientX - r.left) / r.width * 600; }
+  if (parmak) { if (def.coklu) konum(e); if (def.surukle || def.coklu) tur.hit = true; return; } // ikinci parmak: eylem
   P.setPointerCapture(e.pointerId);
   parmak = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: e.timeStamp, dokunma, kaydi: false };
   if (cevirir() || dokunma && (def.surukle || def.kaydir)) return;
@@ -107,7 +122,7 @@ P.addEventListener('pointerdown', e => {
 P.addEventListener('pointermove', e => {
   if (durum !== 'oyna') return;
   if (parmak && e.pointerId === parmak.id && cevirir()) { if (Math.hypot(e.clientX - parmak.x0, e.clientY - parmak.y0) > 9) parmak.kaydi = true; if (parmak.kaydi) { const k = 600 / $('cv').clientWidth; tur.oyun.cevir((e.clientX - parmak.x) * k, (e.clientY - parmak.y) * k); parmak.x = e.clientX; parmak.y = e.clientY; } return; }
-  if (e.pointerType === 'mouse') { if (parmak || e.target === $('cv')) konum(e); return; }
+  if (e.pointerType === 'mouse' && !def.fareKaydir) { if (parmak || e.target === $('cv')) konum(e); return; }
   if (!parmak || e.pointerId !== parmak.id) return;
   if (Math.hypot(e.clientX - parmak.x0, e.clientY - parmak.y0) > 12) parmak.kaydi = true;
   const dx = e.clientX - parmak.x, dy = e.clientY - parmak.y;

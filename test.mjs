@@ -2,7 +2,7 @@
 import fs from 'fs'; import vm from 'vm';
 const grad = { addColorStop() { } };
 const c = new Proxy({}, { get: (t, k) => k in t ? t[k] : k === "measureText" ? () => ({ width: 50 }) : (...a) => { for (const v of a) if (typeof v === 'number' && !Number.isFinite(v)) throw Error('NaN ' + String(k)); return grad; }, set: (t, k, v) => (t[k] = v, true) });
-const src = ['motor.js', 'uc.js', ...fs.readdirSync('oyunlar').sort().map(f => 'oyunlar/' + f)].map(f => fs.readFileSync(f, 'utf8')).join('\n');
+const src = ['motor.js', 'uc.js', 'kit.js', ...fs.readdirSync('oyunlar').sort().map(f => 'oyunlar/' + f)].map(f => fs.readFileSync(f, 'utf8')).join('\n');
 const { OYUNLAR, Tur } = vm.runInNewContext(src + ';U.denet=true;({OYUNLAR,Tur})', { Math, console });
 const uzak = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), yakin = (l, p) => l.slice().sort((a, b) => uzak(a, p) - uzak(b, p))[0];
 const git = (g, x, y) => { g.mode = 'ptr'; g.ptr.x = x; g.ptr.y = y; };
@@ -26,19 +26,20 @@ if (!process.argv[2] || process.argv[2] === 'kartopu') for (let B = 1; B <= 300;
   const g = new Tur(kar, true); g.skor = B - 1; g.oyun.kurBolum(B); let k = 0; for (; k < 60 && g.skor === B - 1; k++) { g.oyun.coz(); if (g.oyun.durum().n < 1) throw Error('kartopu eridi ' + B); for (let q = 0; q < 40; q++) g.adim(1 / 60); }
   if (g.skor !== B) throw Error('kartopu cozulemedi ' + B);
 }
+const TEKRAR = +process.env.N || 15;
 const sec = process.argv[2]; // node test.mjs golge: yalnızca o oyun
 for (const o of OYUNLAR) if (!sec || o.id === sec) for (const mod of ['pilot', 'rastgele', 'bos']) {
   const s = [], t = [];
-  for (let n = 0; n < 15; n++) {
+  for (let n = 0; n < TEKRAR; n++) {
     const g = new Tur(o); let i = 0;
     for (; i < 60 * 180 && !g.bitti; i++) {
-      if (mod === 'pilot') (PILOT[o.id] || (() => o.demo(g, g.t)))(g, i);
+      if (mod === 'pilot') (PILOT[o.id] || (g.oyun.oto ? () => g.oyun.oto(i) : () => o.demo(g, g.t)))(g, i);
       if (mod === 'rastgele' && i % 20 === 0) { if (Math.random() < .5) { g.ptr.x = Math.random() * 600; g.ptr.y = Math.random() * 600; g.ptr.down = Math.random() < .5; g.mode = 'ptr'; g.hit = Math.random() < .5; } else { const k = 'lrud'[Math.random() * 4 | 0]; g.keys = { [k]: true }; g.yon = k; g.mode = 'key'; } }
       if (mod === 'rastgele') { if (i % 7 === 0) g.oyun.cevir?.(Math.random() * 60 - 30, Math.random() * 60 - 30); if (i % 97 === 0 && o.dugme) g.oyun.dugme(Math.random() * o.dugme.length | 0); }
       g.adim(1 / 60); if (i % 10 === 0) g.ciz(c, 2);
     }
     s.push(g.skor); t.push(Math.round(i / 60));
   }
-  const m = a => a.slice().sort((x, y) => x - y)[7];
+  const m = a => a.slice().sort((x, y) => x - y)[TEKRAR >> 1];
   console.log(o.id.padEnd(8), mod.padEnd(9), 'skor', m(s), 'sure', m(t));
 }

@@ -1,0 +1,42 @@
+OYUNLAR.push({
+  eklendi: '2027-01-01T07:31:20+03:00',
+  id: 'kanca', ad: 'Oyuncak Kancası', is: 'Doğru oyuncağı yakala', tur: 'Beceri', uc: true, can: 3,
+  hikaye: 'Panayırdaki kanca makinesi ilk kez dürüst çalışıyor. Sıradaki çocuk tek bir oyuncak istiyor, sen onu bulup çıkaracaksın.',
+  nasil: ['Parmağını sürükle, kanca da kutunun üstünde gezsin. Yerdeki halka tam altını gösterir.', 'Kısa dokun: kanca iner. Oyuncağın ortasına denk gelirsen sıkı tutar.', 'İstenen oyuncak 3 puan, başka oyuncak 1 puan. Boş çıkarsan bir hak gider.'],
+  dokun: 'Sürükle: kancayı gezdir · Kısa dokun: indir', tus: 'Fare: sürükle ve tıkla · Klavye: oklar ve boşluk', cevir: true, demoSure: 2.9,
+  demo(g) { g.oyun.oto(); },
+  kur(g) {
+    const TIP = [['Ayıcık', '#c98a52'], ['Civciv', '#ffd23f'], ['Kurbağa', '#5cc46a'], ['Tavşan', '#f6eef2'], ['Ahtapot', '#b06ae0'], ['Domuzcuk', '#ff9fb8']], R = 2.6, r0 = .46; let top = [], k = { x: 0, z: 0, y: 3.6, hx: 0, hz: 0 }, evre = 'gez', t = 0, el = null, ist = 0, kay = 0, sev = 0, ot = 0;
+    const ekle = (y = 4) => top.push({ x: rnd(-2, 2), z: rnd(-1.6, 1.6), y, vy: 0, t: Math.random() * 6 | 0, a: rnd(0, TAU), s: 1 }); for (let i = 0; i < 17; i++) ekle(.5 + i * .25);
+    const fizik = dt => { for (const p of top) { if (p === el) continue; p.vy -= 12 * dt; p.y += p.vy * dt; } for (let q = 0; q < 4; q++) { for (let i = 0; i < top.length; i++) { const p = top[i]; for (let j = i + 1; j < top.length; j++) { const s = top[j], dx = s.x - p.x, dy = s.y - p.y, dz = s.z - p.z, d = Math.hypot(dx, dy, dz) || .01, f = (r0 * 2 - d); if (f <= 0) continue; const m = f / d / 2, a = p === el ? 0 : 1, b = s === el ? 0 : 1; p.x -= dx * m * a; p.y -= dy * m * a; p.z -= dz * m * a; s.x += dx * m * b; s.y += dy * m * b; s.z += dz * m * b; } } for (const p of top) { if (p === el) continue; if (p.y < r0) { p.y = r0; } p.x = clamp(p.x, -R + r0, R - r0); p.z = clamp(p.z, -2.1 + r0, 2.1 - r0); } } for (const p of top) if (p !== el) { if (p.y <= r0 + .01) p.vy = 0; else { p.vy *= .93; } } };
+    const sec = () => { const v = [...new Set(top.map(p => p.t))]; ist = pick(v); }; for (let i = 0; i < 240; i++) fizik(1 / 60); sec();
+    const indir = () => { if (evre !== 'gez') return; evre = 'in'; t = 0; g.ses(240, .5, 'sine', 120, .07); };
+    return {
+      bakis: () => true, oto() { if (evre !== 'gez') { ot = 0; return; } const h = top.filter(p => p.t === ist).sort((a, b) => b.y - a.y)[0] || top[0]; ot += 1 / 60; k.hx = h.x + .1; k.hz = h.z; if (ot > .9) indir(); },
+      cevir(dx, dy) { if (evre === 'gez') { k.hx = clamp(k.hx + dx * .0125, -R + .3, R - .3); k.hz = clamp(k.hz + dy * .0145, -1.8, 1.8); } },
+      adim(dt) {
+        t += dt; if (evre === 'gez') { k.hx = clamp(k.hx + g.ax * 3 * dt, -R + .3, R - .3); k.hz = clamp(k.hz + g.ay * 3 * dt, -1.8, 1.8); if (g.hit) indir(); }
+        const sal = Math.min(.25, g.skor * .004); k.x = yak(k.x, k.hx, 9, dt); k.z = yak(k.z, k.hz, 9, dt); k.sx = Math.sin(g.t * 1.8) * sal; kay = yak(kay, evre === 'in' || evre === 'gez' ? 1 : 0, 9, dt); sev = Math.max(0, sev - dt); const X = k.x + (evre === 'gez' ? k.sx : k.kx || 0);
+        if (evre === 'in') { if (t < dt * 1.5) k.kx = k.sx; const u = top.filter(p => Math.hypot(p.x - X, p.z - k.z) < r0 * .95).sort((a, b) => b.y - a.y)[0], dip = u ? u.y + .3 : .5; k.y -= 3.4 * dt; if (k.y <= dip) { evre = 'tut'; t = 0; el = u || null; if (u) g.ses(160, .1, 'square', 130, .06); } }
+        else if (evre === 'tut') { if (t > .35) { evre = 'cik'; t = 0; } }
+        else if (evre === 'cik') { k.y += 2.7 * dt; if (el) { el.x = yak(el.x, X, 12, dt); el.z = yak(el.z, k.z, 12, dt); el.y = k.y - .42; } if (k.y >= 3.6) { k.y = 3.6; evre = el ? 'getir' : 'gez'; t = 0; if (!el) { g.soyle('Kanca boş döndü'); g.yara('Haklar bitti. Makine sana göz kırptı, yarın yine gel.'); } } }
+        else if (evre === 'getir') { k.hx = 0; k.hz = 1.8; el.x = k.x + k.kx; el.z = k.z; el.y = k.y - .42; if (t > .75) { evre = 'dus'; t = 0; } }
+        else if (evre === 'dus') { el.z += 2.6 * dt; el.y -= t * 9 * dt; el.a += dt * 5; if (t > .55) { const iyi = el.t === ist, p = ekr(0, 1, 3.4); g.puan(iyi ? 3 : 1, ...p, iyi ? '#ffd23f' : '#fff'); g.toz(...p, TIP[el.t][1], 18); g.soyle(iyi ? pick(['Tam istediği buydu!', 'Bayıldı!', 'Gözleri parladı!']) : 'Bunu da kardeşine verdi'); if (iyi) sev = 1; top.splice(top.indexOf(el), 1); el = null; ekle(); if (top.length < 17) ekle(5); evre = 'gez'; if (iyi) sec(); } }
+        fizik(dt);
+      },
+      ciz(c) {
+        U.sahne({ goz: [0, 6.3, 9], hedef: [0, 1.35, 0], aci: 42, gok: ['#2d1a5c', '#ff8a9a'], yer: '#a05a80', gunes: [.35, .9, .55], alan: 6.5, sis: [25, 60] }); U.kutu(0, -.4, 0, 60, .3, 60, '#7a3a6a', { parlak: .2 });
+        U.yumusak(0, -.1, 0, 5.9, .5, 4.9, '#e8475e', { parlak: .7 }); U.yumusak(0, .1, 0, 5.3, .12, 4.3, '#ffe3b0'); for (const x of [-2.8, 2.8]) for (const z of [-2.3, 2.3]) { U.silindir(x, 2.3, z, .11, 4.6, '#ffd23f', { parlak: 1 }); U.kure(x, 4.7, z, .2, '#fff6d0', { isik: .9 }); } for (const z of [-2.3, 2.3]) U.cubuk([-2.8, 4.55, z], [2.8, 4.55, z], .09, '#ffd23f'); for (const x of [-2.8, 2.8]) U.cubuk([x, 4.55, -2.3], [x, 4.55, 2.3], .09, '#ffd23f');
+        for (let i = 0; i < 11; i++) { U.kure(-2.5 + i * .5, 4.72, 2.3, .08, (i + (g.t * 4 | 0)) % 3 ? '#ff7fae' : '#ffffff', { isik: 1 }); U.kure(-2.5 + i * .5, 4.72, -2.3, .08, (i + (g.t * 4 | 0)) % 3 ? '#7fd0f6' : '#ffffff', { isik: 1 }); } U.kutu(0, 2.2, -2.34, 5.6, 4.4, .05, '#5a3a9a', { parlak: .2 }); for (let i = 0; i < 14; i++) star3((kesr(i) - .5) * 5, .5 + kesr(i + 9) * 3.6, -2.28);
+        function star3(x, y, z) { U.kure(x, y, z, .05, '#ffe9a0', { isik: .9 }); }
+        const oyuncak = p => U.grup([p.x, p.y, p.z], { r: [0, Math.sin(p.a) * .7, p === el ? Math.sin(g.t * 5) * .1 : Math.cos(p.a) * .25], s: p.s }, () => { const k = TIP[p.t][1], o = { parlak: .12 }; U.kure(0, 0, 0, r0 * .92, k, o);
+          if (p.t === 0) { for (const s of [-1, 1]) { U.kure(s * .3, .34, 0, .15, k, o); U.kure(s * .3, .34, .08, .09, '#f4d3a8', o); } U.elips(0, -.06, .36, .17, .13, .1, '#f4d3a8'); U.kure(0, 0, .45, .05, '#3a2418'); } if (p.t === 1) { U.koni(0, -.02, .46, .09, .2, '#ff8a35', { r: [TAU / 4, 0, 0] }); for (const s of [-1, 1]) U.elips(s * .42, -.05, 0, .07, .18, .2, '#ffc020'); U.elips(0, .48, 0, .04, .1, .04, '#ffc020'); } if (p.t === 2) { for (const s of [-1, 1]) U.kure(s * .2, .36, .1, .16, k, o); U.elips(0, -.1, .38, .2, .03, .06, '#2f7a3c'); } if (p.t === 3) { for (const s of [-1, 1]) U.elips(s * .16, .56, 0, .08, .28, .06, k, { r: [0, 0, -s * .2] }); U.kure(0, -.02, .43, .05, '#ff8aa8'); } if (p.t === 4) for (let i = 0; i < 6; i++) { const a = i * TAU / 6; U.elips(Math.cos(a) * .3, -.34, Math.sin(a) * .3, .11, .16, .11, k, o); } if (p.t === 5) { U.elips(0, -.04, .42, .15, .11, .07, '#ff7f9c'); for (const s of [-1, 1]) { U.koni(s * .25, .42, 0, .1, .2, k); U.kure(s * .05, -.04, .48, .025, '#a8405a'); } }
+          Sus.goz(0, p.t === 2 ? .38 : .12, p.t === 2 ? .2 : .36, .07, p.t === 2 ? .2 : .16); });
+        for (const p of top) oyuncak(p); const X = k.x + (evre === 'gez' ? k.sx : k.kx || 0), z = k.z, y = k.y; U.cubuk([-2.8, 4.5, z], [2.8, 4.5, z], .07, '#cfd6e6', { parlak: 1 }); U.yumusak(k.x, 4.42, z, .5, .24, .5, '#5a6a9a', { parlak: .8 }); U.cubuk([k.x, 4.4, z], [X, y + .3, z], .025, '#2a2440'); U.kure(X, y + .25, z, .16, '#ffd23f', { parlak: 1 }); for (let i = 0; i < 3; i++) { const a = i * TAU / 3 + .5, f = .2 + kay * .3; const q = [X + Math.cos(a) * f, y - .1, z + Math.sin(a) * f], w = [X + Math.cos(a) * (f - .1), y - .5, z + Math.sin(a) * (f - .1)]; U.cubuk([X, y + .2, z], q, .045, '#e6ebf6', { parlak: 1 }); U.cubuk(q, w, .045, '#e6ebf6', { parlak: 1 }); }
+        if (evre === 'gez') { let yy = .2; for (const p of top) if (Math.hypot(p.x - X, p.z - z) < r0 * .8) yy = Math.max(yy, p.y + r0); U.halka(X, yy + .05, z, .4, '#fffbe0', { isik: 1 }); U.cubuk([X, y - .3, z], [X, yy, z], .015, '#ffffff', { isik: 1, saydam: .4 }); }
+        U.grup([-2.2, 0, 3.5], { s: .9 }, () => { U.silindir(0, .1, 0, .34, .5, '#4aa8e0'); U.kure(0, .72 + (sev ? Math.abs(Math.sin(sev * 12)) * .25 : 0), 0, .36, '#f4c9a0'); U.elips(0, .9 + (sev ? Math.abs(Math.sin(sev * 12)) * .25 : 0), -.05, .38, .25, .36, '#6a3f22'); }); oyuncak({ x: 2.25, y: .55 + Math.sin(g.t * 3) * .06, z: 3.4, t: ist, a: g.t, s: .95 }); U.bitir(c);
+      },
+      ust(c) { pano(c, 'İstenen: ' + TIP[ist][0], evre === 'gez' ? 'Dokun, insin' : '…', '#5a2a66e0'); }
+    };
+  }
+});

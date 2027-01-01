@@ -18,6 +18,7 @@ button,a{font:inherit;color:inherit}
 #hall header{grid-column:1/-1;display:flex;flex-direction:column;justify-content:center;padding:8px 8px 8px 0}
 h1{font-size:clamp(40px,8vw,84px);font-weight:800;line-height:1;margin:0 0 10px}
 header p{margin:0;max-width:38ch}#ozet{margin-top:10px;font-weight:700}
+#suz{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}#ara{font:inherit;font-weight:700;color:#2a0a10;background:#fff;color-scheme:light;border:0;border-radius:10px;min-height:44px;padding:0 14px;flex:1 1 180px;max-width:320px}#turler{display:flex;flex-wrap:wrap;gap:8px;flex-basis:100%}#turler button{border:0;border-radius:99px;min-height:40px;padding:0 15px;background:#7d1220;font-weight:700;cursor:pointer}#turler button[aria-pressed=true]{background:#fff;color:#2a0a10}#bos{grid-column:1/-1;margin:20px 0;font-size:20px}
 #hall a{display:flex;flex-direction:column;text-decoration:none;background:#fff;color:#2a0a10;border-radius:14px;overflow:hidden;box-shadow:0 6px 0 #7d1220;transition:transform .12s}
 #hall a:hover{transform:translateY(-4px)}
 #hall canvas{width:100%;aspect-ratio:1;display:block}
@@ -45,7 +46,7 @@ header p{margin:0;max-width:38ch}#ozet{margin-top:10px;font-weight:700}
 @media(pointer:coarse) and (orientation:portrait){#box{place-items:start center;padding-top:6px}#how{font-size:16px;padding-bottom:14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<main id="hall"><header><h1>Oyun salonu</h1><p>Küçük, tuhaf ve özgün oyunlar. Birini seç; fareyle, parmağınla ya da klavyeyle oyna.</p><p id="ozet"></p></header></main>
+<main id="hall"><header><h1>Oyun salonu</h1><p>Küçük, tuhaf ve özgün oyunlar. Birini seç; fareyle, parmağınla ya da klavyeyle oyna.</p><p id="ozet"></p><div id="suz"><input id="ara" type="search" placeholder="Oyun ara" aria-label="Oyun ara" autocomplete="off"><button class="b y" id="rast">Rastgele oyun</button><div id="turler" role="group" aria-label="Oyun türü"></div></div></header><p id="bos" hidden>Bu aramaya uyan oyun yok. Başka bir kelime dene ya da “Hepsi”ni seç.</p></main>
 <section id="play" hidden>
 <div id="bar"><button class="b" id="back">Salon</button><h2 id="name"></h2><div id="stat"><span id="sc"></span><small id="hs"></small></div><button class="b" id="pause">Dur</button><button class="b" id="snd">Ses açık</button></div>
 <div id="box"><div id="frame"><canvas id="cv" width="1200" height="1200" tabindex="0" aria-label="Oyun alanı"></canvas>
@@ -54,6 +55,7 @@ header p{margin:0;max-width:38ch}#ozet{margin-top:10px;font-weight:700}
 <p id="how"></p></section>
 <script src="motor.js?v=89bf976a"></script>
 <script src="uc.js?v=d28f8f50"></script>
+<script src="kit.js?v=81614644"></script>
 <!-- oyunlar: ekle.mjs yazar -->
 <script src="oyunlar/01-golge.js?v=4b420de9"></script>
 <script src="oyunlar/02-fener.js?v=a18a6d7e"></script>
@@ -95,6 +97,47 @@ header p{margin:0;max-width:38ch}#ozet{margin-top:10px;font-weight:700}
 <script src="oyunlar/38-ahtapot.js?v=c300c855"></script>
 <script src="oyunlar/39-zurafa.js?v=6dfe9311"></script>
 <script src="oyunlar/40-kuyruk.js?v=8942a230"></script>
+<script src="oyunlar/41-lokum.js?v=8c0520ed"></script>
+<script src="oyunlar/42-pasta.js?v=135d462e"></script>
+<script src="oyunlar/43-kristal.js?v=2b2c2fb1"></script>
+<script src="oyunlar/44-kanca.js?v=0ecfda21"></script>
+<script src="oyunlar/45-tunel.js?v=9e3a3453"></script>
+<script src="oyunlar/46-bovling.js?v=eb3495bf"></script>
+<script src="oyunlar/47-golf.js?v=1909ac6b"></script>
+<script src="oyunlar/48-corap.js?v=a1f0e769"></script>
+<script src="oyunlar/49-liman.js?v=5f44a80b"></script>
+<script src="oyunlar/50-yastik.js?v=38075c65"></script>
+<script src="oyunlar/51-ordek.js?v=65b08320"></script>
+<script src="oyunlar/52-olta.js?v=b15bf05c"></script>
+<script src="oyunlar/53-kirpi.js?v=b94661a4"></script>
+<script src="oyunlar/54-fanus.js?v=0b593bcb"></script>
+<script src="oyunlar/55-kavanoz.js?v=2d9f9d01"></script>
+<script src="oyunlar/56-ejder.js?v=f30b1e0d"></script>
+<script src="oyunlar/57-uykucu.js?v=0ed64a10"></script>
+<script src="oyunlar/58-sokak.js?v=ae7f6afc"></script>
+<script src="oyunlar/59-serbet.js?v=5e71666a"></script>
+<script src="oyunlar/60-balkupu.js?v=679525ae"></script>
+<script src="oyunlar/61-ayna.js?v=f55998af"></script>
+<script src="oyunlar/62-firca.js?v=4e6a85b1"></script>
+<script src="oyunlar/63-feribot.js?v=9facd9a0"></script>
+<script src="oyunlar/64-yagmur.js?v=2b233e51"></script>
+<script src="oyunlar/65-kelime.js?v=e98b3cbf"></script>
+<script src="oyunlar/66-tarti.js?v=b008da33"></script>
+<script src="oyunlar/67-civciv.js?v=60bb7dc4"></script>
+<script src="oyunlar/68-kardan.js?v=04f42417"></script>
+<script src="oyunlar/69-mancinik.js?v=6e666eb5"></script>
+<script src="oyunlar/70-dugun.js?v=41899e59"></script>
+<script src="oyunlar/71-kedi.js?v=9596884a"></script>
+<script src="oyunlar/72-dortleme.js?v=077b95cc"></script>
+<script src="oyunlar/73-mangala.js?v=674adcca"></script>
+<script src="oyunlar/74-dama.js?v=c63dc45f"></script>
+<script src="oyunlar/75-hokey.js?v=e29efe89"></script>
+<script src="oyunlar/76-tilt.js?v=1853482c"></script>
+<script src="oyunlar/77-bilardo.js?v=94bf0715"></script>
+<script src="oyunlar/78-kizak.js?v=e8e6cfa7"></script>
+<script src="oyunlar/79-sarmasik.js?v=e61d7f65"></script>
+<script src="oyunlar/80-cini.js?v=33668675"></script>
+<script src="oyunlar/81-ebru.js?v=33ff0beb"></script>
 <!-- /oyunlar -->
-<script src="salon.js?v=caceb1e9"></script>
+<script src="salon.js?v=d85d2afe"></script>
 </body></html>
