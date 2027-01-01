@@ -48,7 +48,7 @@ const U = {
     cv.addEventListener('webglcontextlost', e => { e.preventDefault(); this.gl = null; this.denendi = false; this.tam = null; });
     this.cv = cv;
     const ort = `#version 300 es
-precision highp float; precision highp sampler2DShadow;`;
+precision highp float; precision highp sampler2D; precision highp sampler2DShadow;`; // sampler2D belirtilmezse telefonlar derinliği kaba okur, zeminde siyah çizgiler çıkar
     const vs = `${ort}
 layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec3 ip; layout(location=3) in vec3 is; layout(location=4) in vec4 iq; layout(location=5) in vec4 ic; layout(location=6) in vec2 im;
 uniform mat4 vp, lp; out vec3 W, N; out vec4 C, G; out vec2 M;
@@ -91,6 +91,7 @@ void main(){ vec2 u = q*.5 + .5; vec3 c = texture(res, u).rgb; if (aoV > .5) { f
  vec3 b = texture(isT, u).rgb; c += b*gucI*(1. - c*.55); float l = dot(c, vec3(.3, .59, .11)); c = mix(vec3(l), c, 1.09); c = mix(c, c*c*(3. - 2.*c), .12); c = c*1.05 + .008; c *= 1. - .13*smoothstep(.7, 1.5, length(q)); o = vec4(c, 1.); }`;
     const prog = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p)); const L = {}; return { p, u: n => L[n] ??= gl.getUniformLocation(p, n) }; };
     this.ana = prog(vs, fs); this.golge = prog(vs, gf); this.gokP = prog(sv, sf); try { this.aoP = prog(sv, ao); this.blP = prog(sv, bl); this.snP = prog(sv, sn); } catch (e) { console.warn('Son işlem kapalı', e); this.kalite = 0; } this.bosVao = gl.createVertexArray();
+    if (this.kalite > 1 && !this.aoSina(gl, prog, sv, ort)) this.kalite = 1;
     // Ağlar: hepsi 1 birimlik
     const kutu = b => { const v = [], ix = [], t = [-.5, -.5 + b * .3, -.5 + b, .5 - b, .5 - b * .3, .5]; for (let e = 0; e < 3; e++) for (const s of [-.5, .5]) { const k0 = v.length / 6; for (const a of t) for (const c of t) { const p = [0, 0, 0]; p[e] = s; p[(e + 1) % 3] = a; p[(e + 2) % 3] = c; const i = p.map(x => clamp(x, b - .5, .5 - b)), n = V.birim(V.cik(p, i)); v.push(...V.ekle(i, n, b), ...n); } for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) { const k = k0 + i * 6 + j; ix.push(k, k + 1, k + 6, k + 1, k + 7, k + 6); } } return [v, ix]; };
     const donel = (pr, m) => { const v = [], ix = []; pr.forEach(([r, y, nr, ny]) => { for (let i = 0; i <= m; i++) { const a = i / m * TAU; v.push(Math.cos(a) * r, y, Math.sin(a) * r, Math.cos(a) * nr, ny, Math.sin(a) * nr); } }); for (let j = 0; j < pr.length - 1; j++) for (let i = 0; i < m; i++) { const k = j * (m + 1) + i; ix.push(k, k + 1, k + m + 1, k + 1, k + m + 2, k + m + 1); } return [v, ix]; }; this.donel = donel;
@@ -103,6 +104,19 @@ void main(){ vec2 u = q*.5 + .5; vec3 c = texture(res, u).rgb; if (aoV > .5) { f
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     this.gt = t; this.fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, this.fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, t, 0); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     this.gl = gl;
+  },
+  // Düz bir zeminin derinliğini çizip temas gölgesini dener: düz zeminde gölge çıkıyorsa bu cihaz derinliği kaba okuyor demektir.
+  aoSina(gl, prog, sv, ort) {
+    try {
+      const w = 4, h = 2048, doku = (i, f, t) => { const x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x); gl.texImage2D(gl.TEXTURE_2D, 0, i, w, h, 0, f, t, null); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); return x; };
+      const D = doku(gl.DEPTH_COMPONENT24, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT), R = doku(gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE), R2 = doku(gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE), cer = (r, z) => { const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, r, 0); if (z) gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, z, 0); return f; }, f1 = cer(R2, D), f2 = cer(R);
+      const P = prog(sv, `${ort}
+in vec2 q; out vec4 o; void main(){ float c = mix(1./9., 1./20., q.y*.5 + .5); gl_FragDepth = ((260.1 - c*52.)/259.9)*.5 + .5; o = vec4(1.); }`);
+      gl.bindVertexArray(this.bosVao); gl.viewport(0, 0, w, h); gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, f1); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.ALWAYS); gl.useProgram(P.p); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.depthFunc(gl.LESS); gl.disable(gl.DEPTH_TEST);
+      const A = this.aoP; gl.bindFramebuffer(gl.FRAMEBUFFER, f2); gl.useProgram(A.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, D); gl.uniform1i(A.u('der'), 0); gl.uniform1f(A.u('T'), .38); gl.uniform1f(A.u('uz'), 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      const b = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, b); let t = 0, n = 0; for (let y = h >> 2; y < h * 3 >> 2; y++) for (let x = 0; x < w; x++) { t += b[(y * w + x) * 4]; n++; }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindVertexArray(null); for (const x of [D, R, R2]) gl.deleteTexture(x); for (const x of [f1, f2]) gl.deleteFramebuffer(x); gl.deleteProgram(P.p); this.sina = t / n / 255; return this.sina > .985;
+    } catch (e) { console.warn('Gölge sınaması yapılamadı', e); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.depthFunc(gl.LESS); return true; }
   },
   kalite: 2, // 2: hepsi, 1: temas gölgesi yok, 0: son işlem yok
   hedef(n) { // çok örnekli sahne, çözülmüş renk ve derinlik, küçük ışık dokuları

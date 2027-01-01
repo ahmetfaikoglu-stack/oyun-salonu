@@ -18,7 +18,7 @@ const F = (() => {
   const HX = 60, HY = 12, HZ = 48, NX = 120, NY = 24, NZ = 96; // dünya ve ışık hacmi ölçüleri
   let gl, cv, P = {}, ag, agN = 0, sek = [], boya, yuz, vol, golS, golD, hed = {}, kucuk = false, msaa = 4, hdr = true, kb;
   const ORTAK = `#version 300 es
-precision highp float;precision highp int;precision highp sampler3D;precision highp sampler2DArray;precision highp sampler2DShadow;
+precision highp float;precision highp sampler2D;precision highp int;precision highp sampler3D;precision highp sampler2DArray;precision highp sampler2DShadow;
 uniform vec3 uGoz,uSun;const vec3 GRENK=vec3(3.7,2.75,1.75);
 vec3 gok(vec3 d){float h=max(d.y,0.);vec3 c=mix(vec3(1.02,.74,.52),vec3(.17,.36,.72),pow(h,.48));float s=max(dot(d,uSun),0.);return c+vec3(1.,.55,.25)*(pow(s,6.)*.22+pow(s,60.)*.5);}
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -71,7 +71,7 @@ else if(k==10){vec2 q=p*6.;vec2 i=floor(q),f=abs(fract(q)-.5);float d=f.x+f.y;fl
 else{float w=.5+.5*sin(p.x*377.)*sin(p.y*377.);h=.4+.3*w*.5+n*.2;c=vec3(.88)*(.78+.16*w+.16*n);}
 o=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),clamp(h,0.,1.));}`;
   const YUZEY = `#version 300 es
-precision highp float;precision highp sampler2DArray;in vec2 u;out vec4 o;uniform sampler2DArray sB;uniform float uK,uT;
+precision highp float;precision highp sampler2D;precision highp sampler2DArray;in vec2 u;out vec4 o;uniform sampler2DArray sB;uniform float uK,uT;
 float h(vec2 d){return textureLod(sB,vec3(u+d*uT,uK),0.).a;}
 void main(){float g[12]=float[](2.2,3.,4.,2.,2.4,4.,3.,1.5,1.4,.1,1.6,1.);float r[12]=float[](.92,.9,.72,.96,.7,.8,.82,.97,.46,.08,.34,.95);int k=int(uK+.5);float c=h(vec2(0));vec2 n=vec2(h(vec2(-1,0))-h(vec2(1,0)),h(vec2(0,-1))-h(vec2(0,1)))*g[k]*1.6*(.00195/uT);float z=.0137/uT;float ort=(h(vec2(z,0))+h(vec2(-z,0))+h(vec2(0,z))+h(vec2(0,-z)))*.25;o=vec4(clamp(n*.5+.5,0.,1.),clamp(r[k]+(.5-c)*.22,.05,1.),clamp(1.+(c-ort)*1.5,.35,1.));}`;
   const PISIR = ORTAK + `in vec2 u;out vec4 o;uniform sampler3D sD,sE;uniform sampler2DShadow sS;uniform mat4 uSVP;uniform float uY,uIki;
@@ -125,21 +125,21 @@ if(!el&&d<.99999&&z<60.){vec2 e=uA.xy;vec3 a=yer(u+vec2(e.x,0))-P,b=P-yer(u-vec2
 vec4 W=uTers*vec4(u*2.-1.,1.,1.);vec3 D=normalize(W.xyz/W.w-uGoz);float m=el?0.:min(z/max(dot(D,uOn),.1),38.),r=0.;int N=uA.w>9.?22:10;for(int i=0;i<N;i++){float t=(float(i)+ig)/float(N);vec3 p=uGoz+D*m*t;vec3 k=(uSVP*vec4(p,1.)).xyz*.5+.5;r+=textureLod(sS,vec3(k.xy,k.z-.001),0.)*(.65+.7*gur3(p*.55+vec3(uZ*.12,0.,uZ*.07)))*exp(-max(p.y-1.,0.)*.10);}
 float co=dot(D,uSun),fa=.10+.55*pow(max(co,0.),3.)+.9*pow(max(co,0.),14.);o=vec4(ao,r/float(N)*m*.030*fa,min(z,200.),1.);}`);
     P.puru = derle(TAM, `#version 300 es
-precision highp float;in vec2 u;out vec4 o;uniform sampler2D s0;uniform vec2 uP;void main(){vec4 m=texture(s0,u);vec2 s=vec2(0);float w=0.;for(int i=-3;i<=3;i++){vec4 a=texture(s0,u+uP*float(i));float k=exp(-float(i*i)*.16)*max(.02,1.-abs(a.b-m.b)/(.03*m.b+.05));s+=a.rg*k;w+=k;}o=vec4(s/w,m.b,1.);}`);
+precision highp float;precision highp sampler2D;in vec2 u;out vec4 o;uniform sampler2D s0;uniform vec2 uP;void main(){vec4 m=texture(s0,u);vec2 s=vec2(0);float w=0.;for(int i=-3;i<=3;i++){vec4 a=texture(s0,u+uP*float(i));float k=exp(-float(i*i)*.16)*max(.02,1.-abs(a.b-m.b)/(.03*m.b+.05));s+=a.rg*k;w+=k;}o=vec4(s/w,m.b,1.);}`);
     P.ust = derle(TAM, `#version 300 es
-precision highp float;in vec2 u;out vec4 o;uniform sampler2D s0,s1,s2,s3;uniform vec4 uE;uniform vec2 uP;uniform float uH;
+precision highp float;precision highp sampler2D;in vec2 u;out vec4 o;uniform sampler2D s0,s1,s2,s3;uniform vec4 uE;uniform vec2 uP;uniform float uH;
 vec3 ac(vec3 x){x*=.72;return clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.);}
 void main(){vec2 q=u-.5;float v=dot(q,q);vec3 c=texture(s0,u).rgb;if(uH>.5){vec3 h=texture(s3,u).rgb;float l=dot(c,vec3(.33));c*=mix(h.r,1.,smoothstep(1.2,5.,l)*.6);c=c*(1.-min(h.g*.35,.4))+vec3(1.,.72,.46)*h.g*2.1;}
 c+=texture(s1,u).rgb*.20+texture(s2,u).rgb*.24;c*=1.-v*.62;c=ac(c);float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.14-uE.y*.75);c*=mix(vec3(.93,.98,1.09),vec3(1.04,1.,.95),smoothstep(.0,.55,l));c=mix(c,c*c*(3.-2.*c),.12);c=mix(c,vec3(.55,.03,.02),clamp(uE.x*smoothstep(.06,.42,v),0.,.85));c=mix(c,vec3(1.),uE.z);c=pow(max(c,0.),vec3(1./2.2));o=vec4(c,1.);}`);
     // Kenar yumuşatma ve hafif keskinleştirme
     P.son = derle(TAM, `#version 300 es
-precision highp float;in vec2 u;out vec4 o;uniform sampler2D s0;uniform vec2 uP;uniform float uE;float L(vec3 c){return dot(c,vec3(.3,.59,.11));}vec3 T(float x,float y){return textureLod(s0,u+vec2(x,y)*uP,0.).rgb;}
+precision highp float;precision highp sampler2D;in vec2 u;out vec4 o;uniform sampler2D s0;uniform vec2 uP;uniform float uE;float L(vec3 c){return dot(c,vec3(.3,.59,.11));}vec3 T(float x,float y){return textureLod(s0,u+vec2(x,y)*uP,0.).rgb;}
 void main(){vec3 m=T(0.,0.),k=T(0.,1.),g=T(0.,-1.),d=T(1.,0.),b=T(-1.,0.);float lm=L(m),n=min(lm,min(min(L(k),L(g)),min(L(d),L(b)))),x=max(lm,max(max(L(k),L(g)),max(L(d),L(b))));vec3 c=m;if(x-n>max(.05,x*.125)){float a=L(T(-1.,-1.)),e=L(T(1.,-1.)),f=L(T(-1.,1.)),h=L(T(1.,1.));vec2 r=vec2(-((a+e)-(f+h)),((a+f)-(e+h)));float q=1./(min(abs(r.x),abs(r.y))+max((a+e+f+h)*.03125,.0078));r=clamp(r*q,-6.,6.);vec3 A=.5*(T(r.x*-.1667,r.y*-.1667)+T(r.x*.1667,r.y*.1667)),B=A*.5+.25*(T(r.x*-.5,r.y*-.5)+T(r.x*.5,r.y*.5));float lb=L(B);c=lb<n||lb>x?A:B;}else c=clamp(m+(m*4.-k-g-d-b)*.13,0.,1.);
 c+=(fract(sin(dot(gl_FragCoord.xy+uE,vec2(12.9898,78.233)))*43758.5453)-.5)*.014;o=vec4(c,1.);}`);
     P.kes = derle(TAM, `#version 300 es
-precision highp float;in vec2 u;out vec4 o;uniform sampler2D s0;uniform vec2 uP;uniform float uE;void main(){vec3 c=vec3(0);for(int i=0;i<4;i++)c+=min(texture(s0,u+(vec2(i&1,i>>1)-.5)*uP).rgb,vec3(12.));c*=.25;float m=max(c.r,max(c.g,c.b));o=vec4(uE>0.?c*max(m-uE,0.)/max(m,.001):c,1.);}`);
+precision highp float;precision highp sampler2D;in vec2 u;out vec4 o;uniform sampler2D s0;uniform vec2 uP;uniform float uE;void main(){vec3 c=vec3(0);for(int i=0;i<4;i++)c+=min(texture(s0,u+(vec2(i&1,i>>1)-.5)*uP).rgb,vec3(12.));c*=.25;float m=max(c.r,max(c.g,c.b));o=vec4(uE>0.?c*max(m-uE,0.)/max(m,.001):c,1.);}`);
     P.bul = derle(TAM, `#version 300 es
-precision highp float;in vec2 u;out vec4 o;uniform sampler2D s0;uniform vec2 uP;void main(){vec3 c=texture(s0,u).rgb*.227;c+=(texture(s0,u+uP*1.385).rgb+texture(s0,u-uP*1.385).rgb)*.316;c+=(texture(s0,u+uP*3.231).rgb+texture(s0,u-uP*3.231).rgb)*.0703;o=vec4(c,1.);}`);
+precision highp float;precision highp sampler2D;in vec2 u;out vec4 o;uniform sampler2D s0;uniform vec2 uP;void main(){vec3 c=texture(s0,u).rgb*.227;c+=(texture(s0,u+uP*1.385).rgb+texture(s0,u-uP*1.385).rgb)*.316;c+=(texture(s0,u+uP*3.231).rgb+texture(s0,u-uP*3.231).rgb)*.0703;o=vec4(c,1.);}`);
     kb = gl.createFramebuffer(); gl.bindVertexArray(gl.createVertexArray()); F.bos = gl.getParameter(gl.VERTEX_ARRAY_BINDING);
     // Dokular ekran kartında çizilir
     const pd = derle(TAM, DOKU), py = derle(TAM, YUZEY), B = kucuk ? 512 : 1024, dizi = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D_ARRAY, t); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, Math.log2(B) + 1, gl.RGBA8, B, B, 12); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); const e = gl.getExtension('EXT_texture_filter_anisotropic'); if (e) gl.texParameterf(gl.TEXTURE_2D_ARRAY, e.TEXTURE_MAX_ANISOTROPY_EXT, kucuk ? 2 : 8); return t; };
