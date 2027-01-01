@@ -16,6 +16,8 @@ const PILOT = { // orta halli bir oyuncu gibi oynar
   kazi(g, i) { if (i % 20) return; const k = g.oyun.oner(); if (k) { git(g, k.x, k.y); g.hit = true; } },
   karagoz(g, i) { const h = g.oyun.hedef(); git(g, h.x, h.y); if (i % 240 === 239) g.hit = true; },
   mimar(g, i) { if (i % 12 === 0) g.oyun.coz(); }, domino(g, i) { if (i % 60 === 0 && g.oyun.bos()) { g.oyun.coz(); g.oyun.dugme(); } }, salyangoz(g, i) { if (i % 10 === 0) g.oyun.coz(); }, ev(g, i) { if (i % 5 === 0) g.oyun.coz(); },
+  bavul(g, i) { if (i % 15 === 0) g.oyun.coz(); }, su(g, i) { if (i % 15 === 0) g.oyun.coz(); }, tren(g) { g.oyun.oto(); },
+  ikiz(g, i) { if (i % 90 === 0) g.oyun.coz(); }, aci(g) { g.oyun.coz(); }, ahtapot(g, i) { if (i % 12 === 0 && g.oyun.bos()) { const k = g.oyun.sira(); git(g, k.x, k.y); g.oyun.dene(k.i); } }, kuyruk(g) { if (g.oyun.bos()) g.oyun.coz(); },
   kaplumbaga(g, i) { if (i % 50 === 0) { const p = g.oyun.oner(); if (p) g.oyun.koy(p); } },
   kartopu(g, i) { if (i % 45 === 0) g.oyun.coz(); }
 };
@@ -32,6 +34,7 @@ for (const o of OYUNLAR) if (!sec || o.id === sec) for (const mod of ['pilot', '
     for (; i < 60 * 180 && !g.bitti; i++) {
       if (mod === 'pilot') (PILOT[o.id] || (() => o.demo(g, g.t)))(g, i);
       if (mod === 'rastgele' && i % 20 === 0) { if (Math.random() < .5) { g.ptr.x = Math.random() * 600; g.ptr.y = Math.random() * 600; g.ptr.down = Math.random() < .5; g.mode = 'ptr'; g.hit = Math.random() < .5; } else { const k = 'lrud'[Math.random() * 4 | 0]; g.keys = { [k]: true }; g.yon = k; g.mode = 'key'; } }
+      if (mod === 'rastgele') { if (i % 7 === 0) g.oyun.cevir?.(Math.random() * 60 - 30, Math.random() * 60 - 30); if (i % 97 === 0 && o.dugme) g.oyun.dugme(Math.random() * o.dugme.length | 0); }
       g.adim(1 / 60); if (i % 10 === 0) g.ciz(c, 2);
     }
     s.push(g.skor); t.push(Math.round(i / 60));

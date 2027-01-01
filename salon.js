@@ -84,13 +84,13 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { const k = TUS[e.code]; if (k && tur) tur.keys[k] = false; });
 const konum = e => { const r = $('cv').getBoundingClientRect(); tur.ptr.x = (e.clientX - r.left) / r.width * 600; tur.ptr.y = (e.clientY - r.top) / r.height * 600; tur.mode = 'ptr'; };
 // Oyun ekranının tamamı dokunma alanıdır: parmak, oyun karesinin altında da çalışır
-let parmak = null; const P = $('play');
+let parmak = null; const P = $('play'), cevirir = () => def.cevir || tur.oyun.bakis?.();
 const birak = e => {
   if (!parmak || e.pointerId !== parmak.id) return;
   if (tur) {
     tur.ptr.down = false; if (def.direksiyon && parmak.dokunma) tur.ptr.x = tur.ptr.y = 300;
     // Kısa dokunuş: sürüklenen oyunlarda eylem, kaydırmalı oyunlarda yön seçimi
-    if (e.type === 'pointerup' && durum === 'oyna' && parmak.dokunma && !parmak.kaydi && e.timeStamp - parmak.t < 300 && (def.surukle || def.kaydir)) { if (def.kaydir) konum(e); tur.hit = true; }
+    if (e.type === 'pointerup' && durum === 'oyna' && (parmak.dokunma || cevirir()) && !parmak.kaydi && e.timeStamp - parmak.t < (cevirir() ? 600 : 300) && (def.surukle || def.kaydir || def.cevir)) { if (!def.surukle) konum(e); tur.hit = true; }
   }
   parmak = null;
 };
@@ -101,11 +101,12 @@ P.addEventListener('pointerdown', e => {
   if (!dokunma && e.target !== $('cv')) return;
   P.setPointerCapture(e.pointerId);
   parmak = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: e.timeStamp, dokunma, kaydi: false };
-  if (dokunma && (def.surukle || def.kaydir)) return;
+  if (cevirir() || dokunma && (def.surukle || def.kaydir)) return;
   konum(e); tur.ptr.down = true; tur.hit = true;
 });
 P.addEventListener('pointermove', e => {
   if (durum !== 'oyna') return;
+  if (parmak && e.pointerId === parmak.id && cevirir()) { if (Math.hypot(e.clientX - parmak.x0, e.clientY - parmak.y0) > 9) parmak.kaydi = true; if (parmak.kaydi) { const k = 600 / $('cv').clientWidth; tur.oyun.cevir((e.clientX - parmak.x) * k, (e.clientY - parmak.y) * k); parmak.x = e.clientX; parmak.y = e.clientY; } return; }
   if (e.pointerType === 'mouse') { if (parmak || e.target === $('cv')) konum(e); return; }
   if (!parmak || e.pointerId !== parmak.id) return;
   if (Math.hypot(e.clientX - parmak.x0, e.clientY - parmak.y0) > 12) parmak.kaydi = true;

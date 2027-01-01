@@ -39,6 +39,7 @@ const U = {
   torna(profil, x, y, z, c, o) { this.profil = profil; this.koy('torna', x, y, z, 1, 1, 1, c, o); },
   cubuk(a, b, r, c, o = {}) { const d = V.cik(b, a), n = V.boy(d) || 1e-3, y = V.carp(d, 1 / n), e = V.vek([0, 1, 0], y), s = V.boy(e), q = s < 1e-5 ? (y[1] > 0 ? Q.bir : [1, 0, 0, 0]) : Q.eksen(V.carp(e, 1 / s), Math.atan2(s, y[1])), m = V.carp(V.ekle(a, b), .5); this.silindir(...m, r, n, c, { ...o, q }); },
   isik(x, y, z, col, r) { const s = this.simdi; if (this.isiklar.length < 4) this.isiklar.push([...V.ekle(s.p, Q.don(s.q, [x * s.s, y * s.s, z * s.s])), r, ...this.renk(col)]); },
+  yor(a, e, m, h = [0, 0, 0]) { return [h[0] + Math.sin(a) * Math.cos(e) * m, h[1] + Math.sin(e) * m, h[2] + Math.cos(a) * Math.cos(e) * m]; }, // hedefin çevresinde bakış noktası
   ekran(x, y, z) { const K = this.K, d = V.cik([x, y, z], K.e), w = Math.max(.01, V.nok(d, K.f)); return [300 + V.nok(d, K.r) / w / K.T * 300, 300 - V.nok(d, K.u) / w / K.T * 300]; },
   isin(px, py, h = 0) { const K = this.K, d = V.ekle(V.ekle(K.f, K.r, (px - 300) / 300 * K.T), K.u, (300 - py) / 300 * K.T), t = (h - K.e[1]) / (d[1] || -1e-6); return t > 0 ? V.ekle(K.e, d, t) : null; },
   kur() {

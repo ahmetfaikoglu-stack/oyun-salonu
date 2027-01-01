@@ -1,0 +1,30 @@
+OYUNLAR.push({
+  eklendi: '2027-01-01T03:03:38+03:00',
+  id: 'ahtapot', ad: 'Ahtapot Davulcu', is: 'Ritmi tut, sahne dönerken bile', can: 3, uc: true,
+  hikaye: 'Ahtapot Tako sekiz kolla doğunca kaderi belliydi. Deniz dibinin en iyi davulcusu, şimdi de sahnede sana soruyor: "Duydun mu?"',
+  nasil: ['Tako davullara sırayla vurur. İzle, dinle, sonra aynı sırayla dokun.', 'Her doğru turda ritim bir vuruş uzar.', '3. turdan sonra sahne döner: davulun yeri değişir ama rengi ve sesi değişmez.'],
+  dokun: 'Aynı sırayla davullara dokun', tus: 'Fare: davula tıkla · Klavye: ok tuşlarıyla seç, boşlukla vur', demoSure: 1.3,
+  demo() { },
+  kur(g) {
+    const R = ['#e8433f', '#ffb52f', '#49b860', '#3f9fe8', '#a86ae0', '#ff7fb8'], F = [262, 330, 392, 440, 523, 659], N = 6, vur = Array(N).fill(9); let dizi = [], evre = 'bekle', t = 0, n = 0, ac = 0, ach = 0, yuz = 0, kare = vur.map((_, i) => ({ i, x: 0, y: 0 })); const ekle = () => { let k; do k = Math.random() * N | 0; while (dizi.length > 1 && k === dizi[dizi.length - 1] && k === dizi[dizi.length - 2]); dizi.push(k); }; ekle(); ekle();
+    const P = i => { const a = i / N * TAU + ac; return [Math.sin(a) * 2.75, 0, Math.cos(a) * 2.75]; }, cal = i => { vur[i] = 0; g.ses(F[i], .35, 'triangle', F[i] * .98, .18); g.ses(90, .1, 'sine', 50, .15); }, adim_ = () => Math.max(.3, .62 - dizi.length * .018);
+    return {
+      bos: () => evre === 'cal', sira: () => { const p = kare[dizi[n]]; return p; },
+      dene(i) { cal(i); if (i === dizi[n]) { n++; if (n === dizi.length) { g.puan(dizi.length > 6 ? 2 : 1, 300, 240); g.soyle(pick(['Tam ritim!', 'Tako alkışlıyor', 'Muhteşem!'])); yuz = 1.2; evre = 'kutla'; t = 0; ekle(); } } else { yuz = -1.2; g.soyle('Bir daha dinle'); evre = 'kutla'; t = 0; g.yara('Tako bagetleri topladı: "Yarın prova var, sen de gel."'); } },
+      adim(dt) {
+        t += dt; yuz *= 1 - dt; for (let i = 0; i < N; i++) vur[i] += dt; ac += clamp(ach - ac, -1.5 * dt, 1.5 * dt); if (U.K) for (const k of kare) { const p = P(k.i); [k.x, k.y] = U.ekran(p[0], .75, p[2]); }
+        if (evre === 'kutla' && t > 1.1 || evre === 'bekle' && t > .7) { evre = 'goster'; t = 0; n = 0; }
+        else if (evre === 'goster') { if (t > adim_()) { t = 0; if (n < dizi.length) cal(dizi[n++]); else { evre = 'don'; n = 0; if (dizi.length > 4) ach += pick([-1, 1]) * TAU / N * (1 + Math.random() * Math.min(3, dizi.length - 4) | 0); } } }
+        else if (evre === 'don') { if (Math.abs(ach - ac) < .01) { evre = 'cal'; g.soyle('Sıra sende'); } } else if (evre === 'cal') { const k = g.sec(kare, 75); if (k) this.dene(k.i); }
+      },
+      ciz(c) {
+        U.sahne({ goz: [0, 6.6, 8.6], hedef: [0, .7, .1], aci: 44, gok: ['#2a5fb8', '#0a2048'], yer: '#1a3a70', gunes: [.3, 1, .5], gunesRenk: '#c8f0ff', guc: .75, ortam: .75, alan: 6, sis: [18, 50] }); U.kutu(0, -.9, 0, 60, .4, 60, '#2a5a80', { parlak: .05 }); U.silindir(0, -.35, 0, 4, .6, '#7a3f8a', { parlak: .6 }); U.silindir(0, -.04, 0, 3.8, .06, '#a85ab0', { parlak: .8 }); for (let i = 0; i < 20; i++) { const a = i / 20 * TAU + ac; U.kure(Math.sin(a) * 4, -.2, Math.cos(a) * 4, .1, (i + (g.t * 4 | 0)) % 2 ? '#ffe27a' : '#ff8ab0', { isik: 1 }); } for (let i = 0; i < 14; i++) { const a = i * 2.4, r = 6 + i % 4; for (let k = 0; k < 3; k++) U.elips(Math.cos(a) * r, -.5 + k * .55, Math.sin(a) * r - 1, .13, .5, .07, i % 2 ? '#3fa880' : '#e86a8a', { r: [0, a, Math.sin(g.t * 1.5 + i + k) * .2] }); } for (let i = 0; i < 12; i++) U.kure(Math.sin(i * 5) * 6, (g.t * .6 + i * .8) % 8 - 1, Math.cos(i * 3) * 5 - 2, .09, '#c8f4ff', { saydam: .5, parlak: 1 }); U.isik(0, 5, 2, '#ffb0e0', 9);
+        const h = vur.some(v => v < .2) ? .12 : 0, by = Math.sin(g.t * 3) * .05 - h; for (let i = 0; i < N; i++) { const p = P(i), v = clamp(1 - vur[i] * 3.2, 0, 1), se = g.mode === 'key' && g.imlec === kare[i]; U.grup(p, { s: 1 + v * .1 }, () => { U.silindir(0, .33, 0, .68, .66, R[i], { parlak: .7, isik: v * .8 }); U.silindir(0, .68 - v * .04, 0, .7, .08, '#fff4e0', { isik: v }); U.halka(0, .64, 0, .73, se ? '#fff' : '#e0b050', { parlak: 1, isik: se ? 1 : 0 }); for (let k = 0; k < 6; k++) { const a = k * TAU / 6; U.cubuk([Math.cos(a) * .69, .06, Math.sin(a) * .69], [Math.cos(a + .5) * .69, .6, Math.sin(a + .5) * .69], .025, '#fff4e0'); } if (v) U.halka(0, .8 + (1 - v) * .6, 0, .7 + (1 - v) * .7, R[i], { isik: 1, saydam: Math.max(.05, v) }); });
+          const w = .95 + Math.sin(g.t * 2.5 + i) * .08, u = vur[i] < .12 ? .78 : vur[i] < .45 ? .78 + (vur[i] - .12) * 2.4 : 1.5 + Math.sin(g.t * 2.5 + i) * .1, e = [p[0] * .84, u, p[2] * .84]; let o = [p[0] * .2, .5, p[2] * .2]; for (let k = 1; k <= 7; k++) { const f = k / 7, y = .5 * (1 - f) + e[1] * f + Math.sin(f * Math.PI) * .55 * w, q = [p[0] * (.2 + .64 * f), y, p[2] * (.2 + .64 * f)]; U.cubuk(o, q, .2 - f * .1, '#f0708a', { parlak: .5 }); U.kure(...q, .2 - f * .1, '#f0708a', { parlak: .5 }); o = q; } U.kure(...o, .16, '#fff1dc', { parlak: .8 }); }
+        U.grup([0, by, 0], {}, () => { U.elips(0, .75, 0, .75, .55, .75, '#f0708a', { parlak: .5 }); U.elips(0, 1.75, -.1, .95, 1.05, .92, '#f58098', { parlak: .5 }); for (const s of [-1, 1]) { U.elips(s * .36, 1.55, .74, .25, .3, .16, '#fff', { parlak: .8 }); U.elips(s * .36, 1.52 + (evre === 'cal' ? .04 : 0), .88, .12, .17, .07, '#1a1424', { parlak: 1 }); U.kure(s * .36 + .05, 1.62, .94, .045, '#fff', { isik: 1 }); U.elips(s * .62, 1.25, .66, .13, .08, .06, '#ffb0c0'); } U.elips(0, 1.17, .83, yuz > .2 ? .22 : .12, yuz > .2 ? .14 : yuz < -.2 ? .1 : .04, .06, '#8a2a4a'); U.koni(0, 2.95, -.1, .42, .8, '#3f9fe8', { parlak: .6 }); U.kure(0, 3.38, -.1, .13, '#ffe27a', { isik: .6 }); U.halka(0, 2.62, -.1, .48, '#ffe27a'); });
+        U.bitir(c);
+      },
+      ust(c) { rect(c, 14, 10, 572, 42, '#1a2a5ae0', 21); text(c, evre === 'cal' ? 'Sıra sende' : evre === 'don' ? 'Sahne dönüyor' : 'Dinle', 34, 32, 24, '#fff', 'left'); const k = dizi.length, v = evre === 'cal' ? n : 0; for (let i = 0; i < Math.min(k, 16); i++) disc(c, 566 - (Math.min(k, 16) - 1 - i) * 20, 31, 7, i < v ? '#ffd23f' : '#ffffff50'); }
+    };
+  }
+});

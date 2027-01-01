@@ -1,0 +1,25 @@
+OYUNLAR.push({
+  eklendi: '2027-01-01T03:03:38+03:00',
+  id: 'aci', ad: 'Doğru Açı', is: 'Dağınık küpler, tek bir yerden resim', uc: true, kalici: true, cevir: true, dugme: ['İpucu'],
+  hikaye: 'Müzenin en tuhaf heykeli bu. Herkes "küp yığını" deyip geçiyor. Sırrını yalnızca doğru yerde duranlar görüyor.',
+  nasil: ['Heykeli sürükleyerek çevir.', 'Küpler yalnızca tek bir açıdan bakınca birleşip bir resim olur.', 'Alttaki çizgi doğru açıya yaklaştıkça dolar. İlerledikçe araya yabancı küpler karışır ve gösterge kaybolur.'],
+  dokun: 'Çevirmek için parmağını sürükle', tus: 'Fare: basılı tutup sürükle · Klavye: ok tuşları', demoSure: .6,
+  demo(g) { if (g.t < .02) g.oyun.kur(5); g.oyun.coz(.06); },
+  kur(g) {
+    // harfler renktir
+    const RE = { r: '#e8433f', p: '#ff8ab0', y: '#ffd23f', g: '#49a860', b: '#3f8fe0', w: '#fff6ea', k: '#3a2f4a', o: '#f2903a', n: '#8a5a3c', c: '#7fd8e8', m: '#a06ad0' };
+    const RES = [['Kalp', '.rr.rr.|rprrrrr|rrrrrrr|.rrrrr.|..rrr..|...r...'], ['Ev', '...r...|..rrr..|.rrrrr.|rrrrrrr|.wwbww.|.wwwnw.|.wwwnw.'], ['Balık', '..ooo..o|.ooooooo|okoooow.|ooooooo.|.ooooooo|..ooo..o'], ['Çiçek', '..p.p..|.ppppp.|..pyp..|.ppppp.|..pgp..|.g.g.g.|..ggg..'], ['Tekne', '...w...|...ww..|...www.|...wwww|...n...|rrrrrrr|.rrrrr.'], ['Ağaç', '...g...|..ggg..|.ggrgg.|..ggg..|.grggg.|ggggggg|...n...'], ['Kedi', 'o.....o|oo...oo|ooooooo|okoooko|oooppoo|.ooooo.'], ['Yıldız', '...y...|...y...|yyyyyyy|.yyyyy.|..yyy..|.yy.yy.|.y...y.'], ['Şemsiye', '..mmm..|.mpmpm.|mmpmpmm|...k...|...k...|.k.k...|.kkk...'], ['Mantar', '..rrr..|.rwrrr.|rrrrwrr|rwrrrrr|..www..|..wkw..|..www..'], ['Roket', '...r...|..www..|..wbw..|..www..|.rwwwr.|rrwwwrr|..oyo..'], ['Kelebek', 'mm...mm|mpmkmpm|mmmkmmm|.mmkmm.|mmmkmmm|mpmkmpm|mm...mm'], ['Civciv', '..yyy..|.yykyy.|oyyyyy.|..yyyyy|.yyyyyy|..yyyy.|..o.o..'], ['Dondurma', '..ppp..|.ppppp.|.cpppc.|ccccccc|.nnnnn.|..nnn..|...n...'], ['Balon', '..rrr..|.rryrr.|.ryyyr.|.rryrr.|..rrr..|...k...|..nnn..'], ['Penguen', '..kkk..|.kwkwk.|.kkokk.|kkwwwkk|k.www.k|..www..|.oo.oo.']];
+    const M = 9; let B, kup, q, ok = 0, bek = 0, ad, ip = 0, ek = 0, son = -1; const hata = () => { const b = Q.don(q, [0, 0, 1]), u = Q.don(q, [0, 1, 0]); return Math.acos(clamp(b[2], -1, 1)) + Math.acos(clamp(u[1], -1, 1)) * .5; };
+    const kur = b => { B = b; let i; do i = b < 4 ? b - 1 : Math.random() * RES.length | 0; while (i === son); son = i; ad = RES[i][0]; const s = RES[i][1].split('|'), h = s.length, w = s[0].length, S = 3.5 / Math.max(w, h); kup = []; s.forEach((r, y) => [...r].forEach((k, x) => { if (k === '.') return; const px = (x - (w - 1) / 2) * S, py = ((h - 1) / 2 - y) * S, z = rnd(-1, 1) * Math.min(2.5, 1.6 + b * .08), o = (M - z) / M; kup.push({ p: [px * o, py * o, z], s: S * o * 1.01, c: RE[k] }); })); ek = Math.min(9, Math.max(0, b - 5) >> 1); for (let n = 0; n < ek; n++) { const a = rnd(0, TAU), z = -rnd(1.5, 2.6), k = pick(kup.filter(u => u.p[2] > z + 1)); if (k) { const o = (M - z) / (M - k.p[2]); kup.push({ p: [k.p[0] * o, k.p[1] * o, z], s: k.s * .85, c: pick(Object.values(RE)) }); } } do q = Q.carp(Q.eksen([0, 1, 0], rnd(-2.8, 2.8)), Q.eksen(V.birim([1, rnd(-.3, .3), 0]), rnd(-1, 1))); while (hata() < 1); ok = bek = ip = 0; };
+    g.skor = g.seviye(); kur(g.skor + 1);
+    return {
+      kur, coz(k = .05) { if (!bek) q = Q.ara(q, Q.bir, k); }, dugme() { if (!bek) { ip = 1.1; g.soyle('Bu bir ' + ad.toLocaleLowerCase('tr')); } }, cevir(dx, dy) { if (bek || ip) return; q = Q.carp(Q.carp(Q.eksen([0, 1, 0], dx * .0095), Q.eksen([1, 0, 0], dy * .0095)), q); },
+      adim(dt) { if (g.mode === 'key' && (g.ax || g.ay)) this.cevir(g.ax * 130 * dt, g.ay * 130 * dt); if (ip) { ip = Math.max(0, ip - dt); q = Q.ara(q, Q.bir, .012); } if (bek) { q = Q.ara(q, Q.bir, .12); if ((bek += dt) > 2.2) { g.puan(1, 300, 280); kur(g.skor + 1); } return; } ok = hata(); if (ok < .15) { bek = .01; g.soyle(ad + '!'); for (const f of [523, 659, 784]) g.ses(f, .8, 'sine'); g.toz(300, 300, '#ffd23f', 30, 260); } },
+      ciz(c) {
+        U.sahne({ goz: [0, 0, M], hedef: [0, 0, 0], aci: 42, gok: ['#3a3560', '#8a7ab8'], yer: '#5a4a80', gunes: [-.45, .7, .8], guc: .95, ortam: .75, alan: 5, sis: [50, 120] }); U.kutu(0, 0, -7, 40, 40, .3, '#6a5f98', { parlak: .05 }); U.silindir(0, -3.2, 0, 2.1, .35, '#e8dcf0', { parlak: .6 }); U.silindir(0, -3.5, 0, 2.5, .4, '#cbbbe0', { parlak: .6 });
+        const z = bek ? Math.sin(Math.min(1, bek * 1.4) * Math.PI) * .25 : 0; U.grup([0, .1, 0], { q }, () => { for (const k of kup) U.yumusak(...k.p, k.s * (1 + z * .3), k.s * (1 + z * .3), k.s * (bek ? .5 : 1), k.c, { parlak: .5, isik: bek ? .25 : .05 }); }); U.bitir(c);
+      },
+      ust(c) { rect(c, 14, 10, 572, 42, '#2a2448e0', 21); text(c, 'Bölüm ' + B, 34, 32, 24, '#fff', 'left'); if (B < 9) { const f = clamp(1 - ok / 2.4, .03, 1); rect(c, 340, 21, 226, 20, '#0008', 10); rect(c, 343, 24, Math.max(14, 220 * (bek ? 1 : f)), 14, f > .8 || bek ? '#7fe08a' : f > .5 ? '#ffd23f' : '#ff8a6a', 7); } else text(c, ek ? `Yabancı küp: ${ek}` : '', 566, 32, 22, '#ffe2a0', 'right'); }
+    };
+  }
+});
