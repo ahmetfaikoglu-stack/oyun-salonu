@@ -1,5 +1,5 @@
 OYUNLAR.push({
-  id: 'cayci', ad: 'Vapurda Çaycı', is: "Boğaz dalgalı, tepsi dolu, müşteri sabırsız", can: 3,
+  id: 'cayci', ad: 'Vapurda Çaycı', uc: true, is: "Boğaz dalgalı, tepsi dolu, müşteri sabırsız", can: 3,
   eklendi: '2027-01-01T00:45:00+03:00',
   hikaye: "Vapur Boğaz'ın ortasında, lodos sert, tepside tavşan kanı çaylar. Bir damla bile dökülmesin.",
   nasil: [
@@ -30,30 +30,17 @@ OYUNLAR.push({
         if ((sayac += dt * bar_.length) > 4) { sayac -= 4; g.skor++; }
       },
       ciz(c) {
-        rect(c, -20, -20, 640, 640, '#f3e4c8');
-        c.save(); c.beginPath(); c.roundRect(40, 60, 520, 230, 26); c.clip();
-        c.translate(300, 190); c.rotate(-sal() * 1.2); rect(c, -500, -400, 1000, 420, '#9fdcea'); disc(c, 170, -70, 30, '#fff6d0');
-        c.fillStyle = '#5a8fa8'; c.beginPath(); c.moveTo(-500, 30); c.lineTo(-250, -8); c.quadraticCurveTo(-180, -40, -110, -8); c.lineTo(-60, -14); c.arc(-20, -14, 32, Math.PI, 0); c.lineTo(60, -6); c.lineTo(500, 10); c.lineTo(500, 40); c.fill();
-        rect(c, -66, -76, 6, 70, '#5a8fa8'); rect(c, 18, -76, 6, 70, '#5a8fa8'); poly(c, [[-68, -76], [-58, -76], [-63, -94]], '#5a8fa8'); poly(c, [[16, -76], [26, -76], [21, -94]], '#5a8fa8');
-        rect(c, -500, 12, 1000, 400, '#1b7f96');
-        for (let i = 0; i < 18; i++) { const x = ((i * 97 + g.t * 30) % 900) - 450, y = 26 + (i * 31) % 90; line(c, [[x, y], [x + 14, y - 5], [x + 28, y]], '#6fc3d1', 3); }
-        c.restore();
-        c.strokeStyle = '#8a4b22'; c.lineWidth = 16; c.beginPath(); c.roundRect(40, 60, 520, 230, 26); c.stroke(); rect(c, 292, 60, 16, 230, '#8a4b22');
-        rect(c, -20, 520, 640, 100, '#8a4b22'); for (let i = 0; i < 7; i++) rect(c, i * 100 - 12, 520, 4, 90, '#6d3917');
-        const T = egim + sal();
-        c.save(); c.translate(300, 440); 
-        poly(c, [[-26, 180], [26, 180], [20, 50], [-20, 50]], '#fff'); rect(c, -24, 26, 48, 34, '#e9a77c', 14); for (let i = 0; i < 4; i++) rect(c, -24 + i * 12.5, 8, 10, 30, '#e9a77c', 5);
-        c.rotate(T);
-        rect(c, -L - 12, 0, 2 * L + 24, 12, '#c9ced2', 6); rect(c, -L - 12, 7, 2 * L + 24, 5, '#8f989e', 3);
-        for (const b of bar_) {
-          c.save(); c.translate(b.s, -b.h); 
-          oval(c, 0, -3, 19, 4, '#fff'); oval(c, 0, -3, 12, 2, '#d8382c');
-          const B = (m, y0) => { c.beginPath(); c.moveTo(-13 + m, y0); c.quadraticCurveTo(-4 + m, -26, -11 + m, -10); c.quadraticCurveTo(-9, -4 - m, 0, -4 - m); c.quadraticCurveTo(9, -4 - m, 11 - m, -10); c.quadraticCurveTo(4 - m, -26, 13 - m, y0); c.closePath(); };
-          c.fillStyle = '#ffffffcc'; B(0, -48); c.fill(); c.fillStyle = '#b3401a'; B(1.5, -41); c.fill(); line(c, [[-7, -38], [-4, -28]], '#f0a070', 2.5);
-          c.globalAlpha = .6; line(c, [[-3, -54], [1 + Math.sin(g.t * 4 + b.f * 9) * 4, -64], [-2, -74]], '#fff', 3); c.globalAlpha = 1;
-          c.restore();
-        }
-        c.restore();
+        const Y = On({ gok: ['#9fd8f0', '#e4f6fa'], yer: '#c8a070', gunesRenk: '#fff2d8', guc: .95, ortam: .62 }), X = KX, S = sal(), T = egim + S;
+        U.grup([0, Y(190), -6], { r: [0, 0, S * 1.2] }, () => { // pencereden Boğaz
+          U.kutu(0, -3.2, 0, 20, 6, 1, '#1f8aa4', { parlak: .9, isik: .6 }); for (let i = 0; i < 34; i++) { const x = ((i * 97 + g.t * 30) % 1000 - 500) / 60; U.elips(x, -.35 - kesr(i) * 1.5, .5, .25, .035, .03, '#a8e4ee'); } for (let i = 0; i < 9; i++) U.elips(-8 + i * 2, -.3, -1.5, 1.6, .5 + kesr(i) * .8, .6, i % 2 ? '#5f9a7a' : '#4f8a78', { parlak: 0 });
+          U.yumusak(-.7, .15, -.6, 1.5, .8, .5, '#e8d8c0'); U.kure(-.7, .58, -.6, .58, '#8ab0c0', { parlak: .8 }); for (const q of [-1, 1]) { U.kure(-.7 + q * .7, .42, -.6, .25, '#8ab0c0', { parlak: .8 }); U.silindir(-.7 + q * 1.15, .75, -.6, .07, 1.9, '#f0e4d0'); U.koni(-.7 + q * 1.15, 1.85, -.6, .1, .42, '#6a8a9a'); } U.silindir(3, .1, .2, .22, .9, '#fff6ea'); U.yumusak(3, -.2, .2, .9, .3, .5, '#d8c0a0'); U.koni(3, .72, .2, .3, .4, '#b9502c'); U.kure(4.4, 1.6, -1, .42, '#fff2b8', { isik: 1 });
+          for (let i = 0; i < 4; i++) { const x = ((i * 3.1 + g.t * .4) % 12) - 6, y = 1.1 + kesr(i) * .5; for (const q of [-1, 1]) U.elips(x + q * .13, y + Math.sin(g.t * 8 + i) * .05, .6, .15, .025, .04, '#ffffff', { r: [0, 0, q * (.35 + Math.sin(g.t * 8 + i) * .3)] }); } });
+        for (const [x, y, w, h] of [[0, 4.55, 11, 1.2], [0, -2.2, 11, 4.9], [-4.95, 1, 1.3, 9], [4.95, 1, 1.3, 9]]) U.kutu(x, y, -1, w, h, .5, '#f6e8cc'); for (let i = -9; i < 10; i++) U.kutu(i * .55, -1.9, -.73, .03, 3.6, .03, '#e2cda6'); for (const [x, y, w, h] of [[0, 4.05, 9.1, .3], [0, .12, 9.1, .3], [-4.4, 2.1, .3, 4.1], [4.4, 2.1, .3, 4.1], [0, 2.1, .26, 4]]) U.yumusak(x, y, -.62, w, h, .3, '#9a5628', { parlak: .5 }); for (const q of [-1, 1]) for (const r of [-1, 1]) U.kure(q * 4.4, r * 1.96 + 2.08, -.44, .08, '#e8c060', { parlak: 1 });
+        U.kutu(0, -4.35, 0, 12, 1.5, 3, '#8f4f28', { parlak: .5 }); for (let i = -5; i < 6; i++) U.kutu(i * 1.05, -4.35, 1.51, .04, 1.5, .02, '#6a3818'); U.yumusak(0, -3.62, .3, 12, .16, 2.8, '#b0683a', { parlak: .6 }); for (const q of [-1, 1]) { U.halka(q * 4.4, -2.5, -.55, .62, '#fff6ea', { r: [TAU / 4, 0, 0] }); for (let i = 0; i < 4; i++) U.yumusak(q * 4.4 + Math.cos(i * TAU / 4 + .8) * .54, -2.5 + Math.sin(i * TAU / 4 + .8) * .54, -.53, .22, .22, .2, '#e8402f'); }
+        U.grup([0, Y(440), 1], {}, () => {
+          U.silindir(0, -2.1, 0, .36, 2.6, '#ffffff'); U.halka(0, -.86, 0, .37, '#e8eef2'); U.elips(0, -.55, 0, .38, .34, .3, '#efb088'); for (let i = 0; i < 4; i++) U.elips(-.27 + i * .18, -.2, .12, .08, .22, .1, '#efb088'); U.elips(.36, -.34, .2, .1, .22, .1, '#efb088', { r: [0, 0, -.7] });
+          U.grup([0, 0, 0], { r: [0, 0, -T] }, () => { const B = L / 60 + .2; U.elips(0, -.1, 0, B, .1, .8, '#c8d0d6', { parlak: 1 }); U.yumusak(0, -.06, 0, B * 2, .08, 1.3, '#e8eef2', { parlak: 1 }); for (const q of [-1, 1]) U.kure(q * B, -.05, 0, .12, '#e8c060', { parlak: 1 });
+            U.profil = [[0, 0], [.18, 0], [.21, .05], [.17, .2], [.14, .36], [.17, .52], [.23, .74], [.24, .8]]; for (const b of bar_) U.grup([b.s / 60, b.h / 60, 0], { r: [0, 0, clamp(b.v / 900, -.2, .2)] }, () => { U.silindir(0, .02, 0, .34, .04, '#ffffff', { parlak: 1 }); U.halka(0, .04, 0, .33, '#e8344a'); U.koy('torna', 0, .06, 0, .9, .84, .9, '#c8401a', { parlak: 1, isik: .22 }); U.koy('torna', 0, .05, 0, 1.06, 1.06, 1.06, '#f4fbff', { saydam: .34, parlak: 1 }); U.halka(0, .9, 0, .25, '#ffffff', { saydam: .8, parlak: 1 }); U.yumusak(.3, .08, .16, .12, .1, .12, '#ffffff'); for (let i = 0; i < 3; i++) { const f = (g.t * .6 + i / 3 + b.f) % 1; U.kure(Math.sin(g.t * 3 + i * 2 + b.f * 9) * .08, 1 + f * .7, 0, .06 + f * .07, '#ffffff', { saydam: .5 * (1 - f), isik: .5 }); } }); }); }); U.bitir(c);
       }
     };
   }

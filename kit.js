@@ -5,7 +5,7 @@ const karis = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { con
 const nota = i => 261.6 * 2 ** (([0, 2, 4, 7, 9][(i % 5 + 5) % 5] + 12 * Math.floor(i / 5)) / 12); // beş sesli dizi
 const ekr = (x, y, z) => U.K ? U.ekran(x, y, z) : [300, 300];
 const kesr = i => { const s = Math.sin(i * 127.1 + 3.7) * 43758.5; return s - Math.floor(s); }; // sabit rastgelelik
-const pano = (c, sol, sag, col = '#2b1b3de0', vurgu = '#ffe2a0') => { rect(c, 14, 10, 572, 42, col, 21); text(c, sol, 34, 32, 23, '#fff', 'left'); text(c, sag, 566, 32, 23, vurgu, 'right'); };
+const pano = (c, sol, sag, col = '#2b1b3de0', vurgu = '#ffe2a0') => { rect(c, 14, 14, 572, 42, '#0000003a', 21); rect(c, 14, 10, 572, 42, col, 21); rect(c, 24, 13, 552, 15, '#ffffff1c', 8); text(c, sol, 34, 32, 23, '#fff', 'left'); text(c, sag, 566, 32, 23, vurgu, 'right'); };
 const Kam = (ya, yu, m, h = [0, 0, 0], lo = .3, hi = 1.45) => ({ ya, yu, m, h, cevir(dx, dy) { this.ya -= dx * .009; this.yu = clamp(this.yu + dy * .006, lo, hi); }, goz() { return U.yor(this.ya, this.yu, this.m, this.h); } });
 // Bitmeyen bölümler: kur(no) bölümü hazırlar, tamam() kutlar, adim() doğruysa kutlama sürüyordur
 const Bolum = (g, kur) => {
@@ -35,3 +35,11 @@ const Sus = {
   cali(x, y, z, s = 1, c = '#5aa04e') { U.kure(x, y + .18 * s, z, .3 * s, c, { parlak: .03 }); U.kure(x + .26 * s, y + .13 * s, z + .05 * s, .22 * s, c, { parlak: .03 }); U.kure(x - .24 * s, y + .12 * s, z + .08 * s, .2 * s, c, { parlak: .03 }); },
   ev(x, y, z, s = 1, d = '#fff1dc', c = '#e8574a', r = 0) { U.grup([x, y, z], { s, r: [0, r, 0] }, () => { U.yumusak(0, .4, 0, 1, .8, .9, d); U.grup([0, .8, 0], { r: [0, TAU / 8, 0] }, () => U.koni(0, .28, 0, .78, .6, c)); U.kutu(0, .25, .46, .22, .45, .04, '#7a4a30'); for (const s of [-1, 1]) U.kutu(s * .3, .5, .46, .17, .2, .04, '#ffe27a', { isik: .5 }); }); }
 };
+// Eski düz oyunların üç boyutlu sahneleri: 600x600 ekran noktası dünyaya birebir oturur, dokunma hesabı değişmez
+const KX = x => (x - 300) / 60; // yatay: 60 birim = 1 dünya birimi
+const Tepe = (o, e = 1) => { const s = Math.sin(e); U.sahne({ goz: [0, s * 47.6, Math.cos(e) * 47.6], hedef: [0, 0, 0], aci: 12, sis: [300, 500], uzak: true, alan: 8.5, duz: true, ...o }); return y => (y - 300) / 60 / s; }; // üstten eğik; dönen işlev ekran y -> z
+const On = o => { U.sahne({ goz: [0, 0, 47.6], hedef: [0, 0, 0], aci: 12, sis: [300, 500], uzak: true, alan: 8.5, duz: true, gunes: [-.45, .7, .75], ...o }); return y => (300 - y) / 60; }; // karşıdan; dönen işlev ekran y -> dünya y
+const karma = (a, b, u) => { u = Math.round(clamp(u, 0, 1) * 16) / 16; return '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - u) + parseInt(b.slice(i, i + 2), 16) * u).toString(16).padStart(2, '0')).join(''); };
+const hsl = (h, s, l) => { h = Math.round(h); s /= 100; l /= 100; const f = n => { const k = (n + h / 30) % 12; return Math.round((l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1))) * 255).toString(16).padStart(2, '0'); }; return '#' + f(0) + f(8) + f(4); };
+const yaz3 = (c, s, x, y, b, col, al) => { text(c, s, x + b * .05, y + b * .08, b, '#0006', al); text(c, s, x, y, b, col, al); };
+const isikla = (c, x, y, r, col, a = 1) => { const f = c.createRadialGradient(x, y, 0, x, y, r); f.addColorStop(0, col); f.addColorStop(1, col.slice(0, 7) + '00'); c.globalAlpha = a; c.fillStyle = f; c.fillRect(x - r, y - r, r * 2, r * 2); c.globalAlpha = 1; };

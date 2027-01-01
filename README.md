@@ -26,3 +26,5 @@ Tarayıcıda oynanan küçük, özgün Türkçe oyunlar. Kurulum gerekmez: `inde
 - `oyunlar/83-menajer.js`: ekranlar. Kayıtlar tarayıcıda (IndexedDB) tutulur, dosya olarak da indirilebilir.
 
 Oyunun kulüpler, ligler ve oyuncularla resmî bir bağı yoktur.
+
+`U.kalite` 2, 1 ya da 0 olur: temas gölgesi ve ışık parlaması yavaş cihazda kendiliğinden azalır. Eski düz oyunlar `Tepe()` (üstten) ve `On()` (karşıdan) sahneleriyle üç boyutlu çizilir; 600x600 dokunma hesabı aynı kalır. `menajer-veri.js` içindeki `dunya`, oyun dengesi için güçlendirilen kulüpleri tutar.

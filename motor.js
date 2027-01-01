@@ -24,6 +24,9 @@ const text = (c, s, x, y, size, col, al = 'center') => { c.fillStyle = col; c.fo
 const bar = (c, s, f, col) => { c.save(); c.scale(HUD, HUD); c.font = '800 17px "Baloo 2",system-ui,sans-serif'; rect(c, 10, 10, 206 + (c.measureText(s).width || 0), 34, '#2a0a10b0', 17); rect(c, 16, 16, 180, 22, '#0009', 11); rect(c, 19, 19, Math.max(16, 174 * clamp(f, 0, 1)), 16, col, 8); text(c, s, 206, 28, 17, '#fff', 'left'); c.restore(); };
 const star = (c, x, y, r, col, rot = 0) => poly(c, Array.from({ length: 10 }, (_, i) => { const a = rot + i * TAU / 10 - TAU / 4, q = i % 2 ? r * .48 : r; return [x + Math.cos(a) * q, y + Math.sin(a) * q]; }), col);
 
+// 2D sahnelere derinlik: üstten yumuşak ışık, kenarlarda hafif gölge
+const kenar = c => { let g = c.createRadialGradient(300, 270, 200, 300, 300, 440); g.addColorStop(0, '#0000'); g.addColorStop(1, '#14061e5c'); c.fillStyle = g; c.fillRect(-20, -20, 640, 640); g = c.createLinearGradient(0, 0, 0, 260); g.addColorStop(0, '#ffffff1f'); g.addColorStop(1, '#fff0'); c.fillStyle = g; c.fillRect(-20, -20, 640, 300); };
+
 // Ses
 const Ses = {
   on: true, ac: null,
@@ -33,7 +36,12 @@ const Ses = {
     const t = this.ac.currentTime, o = this.ac.createOscillator(), g = this.ac.createGain();
     o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + d);
     g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
-    o.connect(g).connect(this.ac.destination); o.start(t); o.stop(t + d);
+    if (!this.cikis) { // hafif oda yankısı
+      const A = this.ac, n = A.sampleRate * .9 | 0, b = A.createBuffer(2, n, A.sampleRate), k = A.createConvolver(), y = A.createGain(), s = this.cikis = A.createDynamicsCompressor();
+      for (let q = 0; q < 2; q++) { const v = b.getChannelData(q); for (let i = 0; i < n; i++) v[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3.2; } k.buffer = b; y.gain.value = .22; s.connect(A.destination); s.connect(k).connect(y).connect(A.destination);
+    }
+    const s = this.ac.createBiquadFilter(); s.type = 'lowpass'; s.frequency.value = type === 'square' || type === 'sawtooth' ? 1800 : 7000;
+    o.connect(s).connect(g).connect(this.cikis); o.start(t); o.stop(t + d);
   }
 };
 
@@ -94,12 +102,13 @@ class Tur {
     c.setTransform(k, 0, 0, k, 0, 0); c.globalAlpha = 1;
     if (this.shake && !sakin) c.translate(rnd(-1, 1) * this.shake * 22, rnd(-1, 1) * this.shake * 22);
     c.save(); this.oyun.ciz(c); c.restore();
-    for (const p of this.parca) { c.globalAlpha = 1 - p.t / .7; disc(c, p.x, p.y, p.r, p.col); }
+    if (!this.def.uc && !this.def.tam) kenar(c);
+    for (const p of this.parca) { const u = 1 - p.t / .7; c.globalAlpha = u * .28; disc(c, p.x, p.y, p.r * 2.3, p.col); c.globalAlpha = Math.min(1, u * 1.6); if (p.r > 4.6) star(c, p.x, p.y, p.r * 1.7 * (.4 + u * .6), p.col, p.t * 5 + p.r); else { disc(c, p.x, p.y, p.r * (.35 + u * .65), p.col); disc(c, p.x - p.r * .2, p.y - p.r * .2, p.r * .35 * u, '#fff'); } }
     c.globalAlpha = 1;
     if (this.sessiz) return;
-    for (const y of this.yazi) { c.globalAlpha = 1 - y.t / .9; text(c, y.s, y.x, y.y - 20 - y.t * 40, 28, y.col); }
+    for (const y of this.yazi) { const u = y.t / .9, b = 30 * (1 + .55 * Math.exp(-y.t * 11) * Math.cos(y.t * 22)), Y = y.y - 20 - 46 * (1 - (1 - u) ** 2); c.globalAlpha = Math.min(1, (1 - u) * 2.2); c.lineWidth = b * .2; c.lineJoin = 'round'; c.strokeStyle = '#1a0c1ecc'; c.font = `800 ${b}px "Baloo 2",system-ui,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.strokeText(y.s, y.x, Y); text(c, y.s, y.x, Y, b, y.col); }
     c.globalAlpha = 1; c.setTransform(k, 0, 0, k, 0, 0);
     this.oyun.ust?.(c);
-    if (this.banner) { c.globalAlpha = clamp((1.6 - this.banner.t) * 3, 0, 1); rect(c, 100, 96, 400, 52, '#000b', 26); text(c, this.banner.s, 300, 123, 24, '#fff'); c.globalAlpha = 1; }
+    if (this.banner) { c.globalAlpha = clamp((1.6 - this.banner.t) * 3, 0, 1); c.font = '800 24px "Baloo 2",system-ui,sans-serif'; const w = clamp((c.measureText(this.banner.s).width || 0) + 56, 200, 572), u = this.banner.t, k = 1 - Math.exp(-u * 12) * Math.cos(u * 17); c.save(); c.translate(300, 122); c.scale(k, k); rect(c, -w / 2, -24, w, 54, '#0006', 27); rect(c, -w / 2, -27, w, 54, '#fff', 27); rect(c, -w / 2 + 3, -24, w - 6, 48, '#2b1730', 24); text(c, this.banner.s, 0, 1, 24, '#fff'); c.restore(); c.globalAlpha = 1; }
   }
 }

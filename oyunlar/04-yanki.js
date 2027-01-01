@@ -1,5 +1,5 @@
 OYUNLAR.push({
-  id: 'yanki', ad: 'Yankı', is: "Zifiri karanlıkta sesinle gören bir yarasa", can: 3,
+  id: 'yanki', ad: 'Yankı', uc: true, is: "Zifiri karanlıkta sesinle gören bir yarasa", can: 3,
   eklendi: '2027-01-01T00:45:00+03:00',
   hikaye: "Mağara zifiri karanlık ama sen bir yarasasın: bağır, yankıyı dinle, yolunu bul. Yalnız unutma, seni duyan başkaları da var.",
   nasil: [
@@ -37,21 +37,14 @@ OYUNLAR.push({
         if (!perv.length) { magara(); bay.x = p.x < 300 ? 560 : 40; bay.y = 40; bay.hx = bay.x; bay.hy = 40; g.soyle('Yeni mağara'); sesle(); bay.hx = bay.x; bay.hy = 40; }
       },
       ciz(c) {
-        rect(c, -20, -20, 640, 640, '#120d14');
-        for (const d of dalga) { c.globalAlpha = 1 - d.r / 420; c.strokeStyle = '#ff9d7a'; c.lineWidth = 4; c.beginPath(); c.arc(d.x, d.y, d.r, 0, TAU); c.stroke(); }
-        for (const k of kaya) if (k.g > 0) {
-          const pts = k.s.map((s, i) => [k.x + Math.cos(i / 9 * TAU) * k.r * s, k.y + Math.sin(i / 9 * TAU) * k.r * s]);
-          c.globalAlpha = k.g; poly(c, pts, '#5b3346'); poly(c, pts.map(([x, y]) => [k.x + (x - k.x) * .7 - k.r * .12, k.y + (y - k.y) * .7 - k.r * .14]), '#8a4d5c'); line(c, [...pts, pts[0]], '#ff9d7a', 2.5);
-        }
-        for (const q of perv) if (q.g > 0) { c.globalAlpha = q.g; const w = 7 + Math.sin(g.t * 24 + q.f) * 3; oval(c, q.x - 7, q.y, w, 9, '#ffe9b0', .4); oval(c, q.x + 7, q.y, w, 9, '#ffe9b0', -.4); oval(c, q.x, q.y, 2.5, 8, '#8a5a30'); }
-        c.globalAlpha = Math.max(.12, bay.g); oval(c, bay.x, bay.y, 26, 30, '#7a5534'); poly(c, [[bay.x - 24, bay.y - 32], [bay.x - 6, bay.y - 24], [bay.x - 22, bay.y - 12]], '#7a5534'); poly(c, [[bay.x + 24, bay.y - 32], [bay.x + 6, bay.y - 24], [bay.x + 22, bay.y - 12]], '#7a5534'); oval(c, bay.x, bay.y + 10, 15, 16, '#c79a68');
-        c.globalAlpha = 1; for (const s of [-10, 10]) { disc(c, bay.x + s, bay.y - 8, 8, '#ffd23f'); disc(c, bay.x + s, bay.y - 8, 3.5, '#120d14'); }
-        poly(c, [[bay.x - 4, bay.y - 2], [bay.x + 4, bay.y - 2], [bay.x, bay.y + 7]], '#e8823a');
-        if (bag > 0 && g.t * 12 % 2 < 1) return;
-        const k = Math.sin(g.t * 16) * 9;
-        for (const s of [-1, 1]) poly(c, [[p.x, p.y - 4], [p.x + s * 18, p.y - 14 - k], [p.x + s * 34, p.y - 3 - k], [p.x + s * 24, p.y + 3], [p.x + s * 14, p.y + 9], [p.x, p.y + 8]], '#a77bb0');
-        poly(c, [[p.x - 9, p.y - 4], [p.x - 8, p.y - 18], [p.x - 1, p.y - 8]], '#c79bcf'); poly(c, [[p.x + 9, p.y - 4], [p.x + 8, p.y - 18], [p.x + 1, p.y - 8]], '#c79bcf');
-        disc(c, p.x, p.y, 11, '#c79bcf'); disc(c, p.x - 4, p.y - 2, 2.2, '#120d14'); disc(c, p.x + 4, p.y - 2, 2.2, '#120d14');
+        const Z = Tepe({ gok: ['#1a1230', '#0c0814'], yer: '#1a1028', gunes: [-.3, .9, .3], gunesRenk: '#ffc8a0', guc: .8, ortam: .42 }), X = KX, K0 = '#120d1c';
+        U.kutu(0, -.6, 0, 16, .3, 18, K0, { parlak: .05 }); for (let i = 0; i < 26; i++) { const q = i * TAU / 26, r = 5.5 + kesr(i) * .5; U.grup([Math.cos(q) * r, -.3, Math.sin(q) * r * 1.12], { r: [0, i, kesr(i) * .3] }, () => U.koni(0, .4, 0, .6, 1.2 + kesr(i + 4), '#221732', { parlak: .2 })); } for (let i = 0; i < 20; i++) U.elips((kesr(i) - .5) * 9, -.44, (kesr(i + 40) - .5) * 11, .3, .02, .2, '#1c142a');
+        for (const k of kaya) if (k.g > .02) { const q = k.g, C = karma(K0, '#a85a72', q), C2 = karma(K0, '#e08a80', q); U.elips(X(k.x), 0, Z(k.y), k.r / 60, .5, k.r / 60 * 1.1, C, { parlak: .3 }); k.s.forEach((s, i) => { const b = i / 9 * TAU, r = k.r / 60 * .66; U.grup([X(k.x) + Math.cos(b) * r, .05 + (i % 3) * .06, Z(k.y) + Math.sin(b) * r * 1.1], { r: [s * 9, b, s * 5] }, () => U.yumusak(0, 0, 0, k.r / 60 * .62 * s, .7 * s, k.r / 60 * .6, i % 2 ? C : C2, { parlak: .4 })); }); for (let i = 0; i < 3; i++) U.koni(X(k.x) + (i - 1) * .16, .6, Z(k.y) + (i % 2) * .1, .1, .36 + i * .08, karma(K0, '#9fe8ff', q), { isik: q * .7, parlak: 1 }); }
+        for (const q of perv) if (q.g > .02) { const w = Math.sin(g.t * 24 + q.f) * .7, C = karma(K0, '#ffe9a8', q.g); U.grup([X(q.x), .5, Z(q.y)], { r: [0, q.f, 0] }, () => { U.elips(0, 0, 0, .05, .05, .17, karma(K0, '#b87a40', q.g)); for (const s of [-1, 1]) { U.elips(s * .17, .05, -.05, .17, .02, .15, C, { r: [0, 0, s * (.3 + w)], isik: q.g * .6 }); U.elips(s * .12, .03, .12, .11, .02, .1, C, { r: [0, 0, s * (.3 + w)], isik: q.g * .6 }); } }); }
+        { const q = Math.max(.14, bay.g), C = karma(K0, '#a0703f', q), C2 = karma(K0, '#e0b47a', q), f = Math.sin(g.t * 7) * .3, dx = bay.hx - bay.x; U.grup([X(bay.x), .7, Z(bay.y)], { s: 1.2 }, () => { U.elips(0, 0, 0, .36, .42, .3, C); U.elips(0, -.06, .18, .24, .3, .15, C2); U.elips(0, .42, .03, .36, .29, .28, C); for (const s of [-1, 1]) { U.koni(s * .22, .74, 0, .1, .24, C, { r: [0, 0, -s * .3] }); U.elips(s * .48, .08, -.05, .32, .06, .2, C, { r: [0, 0, s * (.2 + f)] }); U.silindir(s * .15, .46, .28, .14, .05, C2, { r: [TAU / 4, 0, 0] }); U.kure(s * .15, .46, .28, .1, '#ffd23f', { isik: 1 }); U.kure(s * .15 + clamp(dx / 900, -.03, .03), .46, .36, .05, '#1a1020'); } U.koni(0, .36, .36, .05, .13, '#ff9a3a', { r: [1.9, 0, 0] }); }); }
+        if (!(bag > 0 && g.t * 12 % 2 < 1)) U.grup([X(p.x), .55, Z(p.y)], { s: 1.15, r: [0, 0, clamp(-(p.vx || 0) / 500, -.4, .4)] }, () => { const k = Math.sin(g.t * 16) * .5; U.elips(0, 0, 0, .19, .2, .18, '#c79bdc', { isik: .18 }); U.elips(0, -.06, .12, .12, .13, .1, '#ecd0f4', { isik: .15 }); for (const s of [-1, 1]) { U.koni(s * .12, .25, 0, .07, .22, '#c79bdc', { r: [0, 0, -s * .25], isik: .18 }); U.grup([s * .15, .03, 0], { r: [0, 0, s * k] }, () => { U.elips(s * .22, 0, 0, .24, .03, .17, '#a070c0', { isik: .22 }); U.elips(s * .46, -.02, .04, .16, .025, .11, '#8a5aac', { isik: .22 }); U.cubuk([0, .02, -.04], [s * .6, .02, -.04], .018, '#e4c4f0'); }); } Sus.goz(0, .05, .15, .055, .08, (p.vx || 0) / 200, 0); U.elips(0, -.06, .21, .05, .02, .02, '#5a2a5a'); });
+        U.isik(X(p.x), .9, Z(p.y), '#d0a0ff', 1.7); U.bitir(c);
+        c.save(); c.globalCompositeOperation = 'lighter'; for (const d of dalga) { const q = 1 - d.r / 420; for (const [w, k, z] of [[26, '#ff7a5a', .1], [9, '#ff9d7a', .35], [3, '#ffe0c8', .9]]) { c.globalAlpha = q * z; c.strokeStyle = k; c.lineWidth = w; c.beginPath(); c.arc(d.x, d.y, d.r, 0, TAU); c.stroke(); } } isikla(c, p.x, p.y, 70, '#b080ff', .35); for (const q of perv) if (q.g > 0) isikla(c, q.x, q.y - 14, 40, '#ffe08a', q.g * .5); c.restore();
       }
     };
   }

@@ -1,5 +1,5 @@
 OYUNLAR.push({
-  id: 'kartopu', ad: 'Kartopu Hesabı', is: "Kardan adam seçici: kafası tam ölçüsünde olmalı",
+  id: 'kartopu', ad: 'Kartopu Hesabı', uc: true, is: "Kardan adam seçici: kafası tam ölçüsünde olmalı",
   eklendi: '2027-01-01T00:45:00+03:00',
   hikaye: "Kardan adamların kafası yok ve hepsi çok titiz. Şapkadaki sayı, istediği kartopunun boyudur. Acele yok, süre yok.",
   nasil: [
@@ -55,21 +55,22 @@ OYUNLAR.push({
         const k = 1 - Math.exp(-18 * dt); top_.px += (top_.x - top_.px) * k; top_.py += (top_.y - top_.py) * k;
       },
       ciz(c) {
-        rect(c, -20, -20, 640, 640, '#3b8fb5'); rect(c, X0 - 12, Y0 - 12, 516, 522, '#2a6c8c', 20); rect(c, X0 - 12, Y0 - 12, 516, 516, '#d8eef7', 20);
-        top_.z.forEach((z, i) => {
-          c.save(); c.translate(X0 + i % N * S, Y0 + (i / N | 0) * S); c.scale(S / 82, S / 82);
-          rect(c, 2, 2, 78, 78, z === 2 ? '#d8eef7' : z === 0 ? '#a9c46c' : z === 6 ? '#8fd3ee' : '#fff', 12);
-          if (z === 1) { oval(c, 26, 56, 11, 4, '#dcebf5'); oval(c, 54, 28, 9, 3, '#dcebf5'); }
-          if (z === 0) for (const [a, b] of [[22, 52], [52, 34], [58, 60]]) line(c, [[a - 4, b - 7], [a, b], [a + 4, b - 7]], '#7f9d45', 3);
-          if (z === 2) { rect(c, 36, 56, 10, 16, '#7a4a2c'); poly(c, [[12, 60], [70, 60], [41, 26]], '#1f6b52'); poly(c, [[19, 40], [63, 40], [41, 8]], '#2b8a68'); poly(c, [[31, 22], [51, 22], [41, 8]], '#fff'); }
-          if (z === 3) { const q = 41 + Math.sin(sal * 40) * sal * 14; line(c, [[q - 16, 48], [q - 34, 34]], '#7a4a2c', 4); line(c, [[q + 16, 48], [q + 34, 34]], '#7a4a2c', 4); disc(c, q, 54, 23, '#cfe2ee'); disc(c, q - 2, 52, 21, '#eef6fb'); rect(c, q - 17, 29, 34, 9, '#d8243c', 4); disc(c, q, 14, 19, '#d8243c'); text(c, bol.n, q, 16, 24, '#fff'); }
-          if (z === 4) { c.fillStyle = '#c4dcea'; c.beginPath(); c.moveTo(8, 68); c.quadraticCurveTo(24, 14, 41, 18); c.quadraticCurveTo(60, 14, 74, 68); c.fill(); text(c, '+' + bol.yig, 41, 50, 26, '#1d4d68'); }
-          if (z === 5) { line(c, [[20, 66], [62, 56]], '#7a4a2c', 8); line(c, [[20, 56], [62, 66]], '#5e3520', 8); const f = Math.sin(g.t * 9 + i) * 4; poly(c, [[22, 54], [30, 30], [38, 40], [43, 12 + f], [52, 36], [58, 28], [60, 54]], '#f0702c'); poly(c, [[31, 54], [41, 30 - f], [51, 54]], '#ffd23f'); text(c, '-2', 66, 20, 20, '#b3401a'); }
-          if (z === 6) { line(c, [[18, 50], [42, 24]], '#fff', 4); line(c, [[38, 60], [60, 36]], '#fff', 4); }
-          c.restore();
-        });
-        const r = Math.min(.42, .22 + top_.n * .012) * S, x = X0 + (top_.px + .5) * S, y = Y0 + (top_.py + .5) * S - Math.min(1, (varis || 0) * 6) * S * .32;
-        oval(c, x + 4, y + r * .8, r, r * .35, '#2a6c8c55'); disc(c, x, y, r, '#b9d5e6'); disc(c, x - 2, y - 3, r * .9, '#f4fafd'); text(c, top_.n, x, y + 1, S * .3, '#1d4d68');
+        const Z = Tepe({ gok: ['#8fd0ee', '#cfeaf6'], yer: '#9cc4da', gunes: [-.45, .9, .35], gunesRenk: '#fff2dc', guc: .92, ortam: .6 }), X = KX, b = S / 60, d = b / Math.sin(1), k = S / 82;
+        U.kutu(0, -.6, 0, 16, .3, 18, '#5fa8cc'); U.yumusak(X(300), -.28, Z(333), 8.9, .5, 10.6, '#3f84ab', { parlak: .4 }); U.yumusak(X(300), -.16, Z(330), 8.55, .34, 10.2, '#cfe6f2');
+        for (let i = 0; i < 12; i++) { const s_ = i % 2 ? 1 : -1; Sus.cam(s_ * (4.72 + kesr(i) * .2), -.3, -6 + i * 1.1, .42, '#2f7a60'); }
+        const yazi = []; top_.z.forEach((z, i) => { const x = X(X0 + (i % N + .5) * S), zz = Z(Y0 + ((i / N | 0) + .5) * S), q = kesr(i + 3);
+          U.yumusak(x, z === 0 ? -.02 : .03, zz, b - .05, z === 0 ? .14 : .26, d - .05, z === 0 ? '#9cc45c' : z === 6 ? '#7fd0f2' : q > .5 ? '#f4fbff' : '#eaf5fc', { parlak: z === 6 ? 1 : .2 });
+          U.grup([x, .14, zz], { s: k }, () => {
+            if (z === 1) for (let n = 0; n < 3; n++) U.elips((kesr(i + n) - .5) * .8, .02, (kesr(i * 3 + n) - .5) * 1, .17, .05, .12, '#ffffff');
+            if (z === 0) for (let n = 0; n < 4; n++) U.koni((kesr(i + n) - .5) * .8, .02, (kesr(i * 3 + n) - .5) * .9, .05, .2, n % 2 ? '#7fb043' : '#6a9a38');
+            if (z === 2) { Sus.cam(0, -.02, .22, .74, q > .5 ? '#2b8a68' : '#237a5c'); U.koni(0, .93, .22, .12, .2, '#ffffff'); U.elips(0, 0, .22, .36, .07, .3, '#ffffff'); }
+            if (z === 3) { const w = Math.sin(sal * 40) * sal * .3; U.elips(w * .3, .3, .2, .42, .38, .4, '#ffffff'); for (const r of [-1, 1]) { U.cubuk([r * .32 + w * .3, .42, .25], [r * .66 + w, .72, .25], .035, '#7a4a2c'); U.kure(r * .1 * 0, .22 + r * .1, .6, .045, '#3a2a30'); } U.halka(w * .5, .62, .2, .3, '#e8344a'); if (!varis) { U.silindir(w, .76, .2, .38, .06, '#d8243c'); U.silindir(w, .96, .2, .27, .38, '#e8344a'); } else { U.silindir(w, 1.5 + Math.sin(varis * 6) * .2, .2, .38, .06, '#d8243c'); U.silindir(w, 1.7 + Math.sin(varis * 6) * .2, .2, .27, .38, '#e8344a'); } yazi.push([bol.n, x + w * k, .14 + (varis ? 1.66 : .98) * k, zz + .48 * k, 25 * k, '#fff']); }
+            if (z === 4) { U.elips(0, .1, .05, .52, .5, .5, '#dcecf6'); U.elips(-.28, .06, .25, .3, .26, .28, '#f4fbff'); U.elips(.28, .06, .2, .28, .3, .28, '#e6f2fa'); yazi.push(['+' + bol.yig, x, .14 + .34 * k, zz + .5 * k, 27 * k, '#1d4d68', 1]); }
+            if (z === 5) { for (const r of [-1, 1]) U.cubuk([-.34, .08, r * .22 + .1], [.34, .1, -r * .22 + .1], .08, r > 0 ? '#8a5232' : '#6a3a22'); for (let n = 0; n < 7; n++) { const e = n * .9; U.elips(Math.cos(e) * .38, .05, .1 + Math.sin(e) * .36, .1, .08, .1, '#8f8a92'); } const f = Math.sin(g.t * 11 + i) * .06; U.koni(0, .42 + f, .1, .22, .66 + f, '#ff7a2a', { isik: .9 }); U.koni(.12, .3 - f, .2, .13, .42, '#ffd23f', { isik: 1 }); U.koni(-.13, .28 + f, .18, .12, .4, '#ffb02e', { isik: 1 }); yazi.push(['−2', x, .2, zz + .58 * k, 25 * k, '#b3301a', 1]); }
+            if (z === 6) for (const r of [-1, 1]) U.cubuk([r * .15 - .2, .02, .15], [r * .15 + .15, .02, -.25], .02, '#ffffff', { isik: .5 });
+          }); if (z === 5 && U.isiklar.length < 4) U.isik(x, .8, zz + .2, '#ff9a4a', 1.7); });
+        const r = Math.min(.42, .22 + top_.n * .012) * b, x = X(X0 + (top_.px + .5) * S), u = Math.min(1, (varis || 0) * 6), zz = Z(Y0 + (top_.py + .5) * S) + u * .2 * k, yy = .16 + r + u * .6 * k; U.grup([x, yy, zz], { r: [top_.py * d / r, 0, -top_.px * b / r] }, () => { U.kure(0, 0, 0, r, '#ffffff', { isik: .06 }); for (let i = 0; i < 9; i++) { const e = i * 2.4, h = -1 + (i + .5) / 4.5, w = Math.sqrt(1 - h * h); U.kure(Math.cos(e) * w * r * .84, h * r * .84, Math.sin(e) * w * r * .84, r * .24, i % 3 ? '#eef7fc' : '#dcecf6'); } }); U.bitir(c);
+        for (const [s_, a, h, e, f, col, duz] of yazi) { const q = ekr(a, h, e); duz ? text(c, s_, q[0], q[1], f, col) : yaz3(c, s_, q[0], q[1], f, col); } const q = ekr(x, yy, zz + r); text(c, top_.n, q[0], q[1], S * .33, '#17465f');
       },
       ust(c) { text(c, 'Bölüm ' + bol.B, 42, 40, 30, '#fff', 'left'); text(c, 'İstenen: ' + bol.n, 558, 40, 30, '#fff', 'right'); }
     };

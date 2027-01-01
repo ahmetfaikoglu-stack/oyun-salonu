@@ -1,6 +1,6 @@
 OYUNLAR.push({
   eklendi: '2027-01-01T01:46:57+03:00',
-  id: 'esneme', ad: 'Esneme Bulaşıcıdır', is: 'Biri esnedi, bütün mahalle uyuyacak', can: 3,
+  id: 'esneme', ad: 'Esneme Bulaşıcıdır', uc: true, is: 'Biri esnedi, bütün mahalle uyuyacak', can: 3,
   hikaye: 'Bu gece mahallede havai fişek şenliği var ama biri esnedi. Esneme komşudan komşuya geçiyor. Demli bir çay, uykuyu açar!',
   nasil: ['Her turda bir eve çay gönder. Çay içen esnemez, esnemeyi de bulaştırmaz.', 'Sonra esneme, sokakla bağlı bütün komşulara geçer ve onlar uykuya dalar.', 'Yayılma durduğunda yeterince ev uyanıksa şenlik başlar. Süre yok, düşün.'],
   dokun: 'Çay göndereceğin eve dokun', tus: 'Fare: eve tıkla · Klavye: ok tuşlarıyla seç, boşlukla gönder', demoSure: 1.6,
@@ -33,19 +33,17 @@ OYUNLAR.push({
         const e = g.sec(ev, 60); if (e && e.d === 0) { e.d = 2; e.t = 0; bekle = .38; g.ses(900, .12, 'sine', 1400); }
       },
       ciz(c) {
-        rect(c, -20, -20, 640, 640, '#4a5590'); for (let i = 0; i < 26; i++) oval(c, (i * 167) % 600, (i * 101) % 600, 16, 6, '#434d85');
-        const k = Math.min(1.12, 4.6 / Math.sqrt(ev.length));
-        bag.forEach((b, i) => b.forEach(j => { if (j > i) line(c, [[ev[i].x, ev[i].y + 14], [ev[j].x, ev[j].y + 14]], '#8f97c9', 17); }));
-        bag.forEach((b, i) => b.forEach(j => { if (j > i && (ev[i].d === 1) !== (ev[j].d === 1) && ev[i].d !== 2 && ev[j].d !== 2) { c.setLineDash([8, 9]); c.lineDashOffset = -g.t * 24; line(c, [[ev[i].x, ev[i].y + 14], [ev[j].x, ev[j].y + 14]], '#fff', 4); c.setLineDash([]); } }));
-        ev.forEach((e, i) => {
-          c.save(); c.translate(e.x, e.y); const z = k * (1 + Math.max(0, .25 - e.t) * .8); c.scale(z, z); if (g.imlec === e) { c.strokeStyle = '#fff'; c.lineWidth = 5; c.beginPath(); c.roundRect(-36, -44, 72, 80, 12); c.stroke(); }
-          oval(c, 4, 30, 34, 8, '#2a336688'); rect(c, -26, -10, 52, 40, e.d === 1 ? '#6f78b0' : ['#fff1dc', '#cfe8e2', '#f9d9c4', '#e4dcf2'][e.r], 3); rect(c, 12, -10, 14, 40, '#00000014', 3); poly(c, [[-34, -8], [34, -8], [16, -34], [-16, -34]], e.d === 1 ? '#39417a' : '#b04a33');
-          disc(c, 0, 10, 13, '#f3c6a0'); c.fillStyle = e.r % 2 ? '#5a3320' : '#c9502f'; c.beginPath(); c.arc(0, 7, 13.5, Math.PI, 0); c.fill(); if (e.d === 1) { line(c, [[-8, 9], [-5, 11], [-2, 9]], '#2a1010', 2); line(c, [[2, 9], [5, 11], [8, 9]], '#2a1010', 2); } else { disc(c, -5, 10, 2, '#2a1010'); disc(c, 5, 10, 2, '#2a1010'); }
-          if (e.d === 1) { oval(c, 0, 17, 5, 3 + Math.abs(Math.sin(g.t * 9 + i)) * 3, '#5a1018'); for (let q = 0; q < 2; q++) text(c, 'z', 20 + q * 13, -28 - q * 13 + Math.sin(g.t * 3 + q + i) * 3, 24 + q * 8, '#fff'); }
-          else if (e.d === 2) { poly(c, [[-9, 14], [9, 14], [6, 30], [-6, 30]], '#b3401a'); rect(c, -9, 12, 18, 4, '#fff', 2); oval(c, 0, 31, 12, 3, '#fff'); line(c, [[0, 6], [3 * Math.sin(g.t * 4), -4]], '#fff', 3); }
-          else line(c, [[-4, 16], [0, 18], [4, 16]], '#7a3020', 2);
-          c.restore();
-        });
+        const Z = Tepe({ gok: ['#2a3578', '#4a4f98'], yer: '#3a4a80', gunes: [-.5, .8, .45], gunesRenk: '#c8d4ff', guc: .7, ortam: .62 }, .8), X = KX, k = Math.min(1.12, 4.6 / Math.sqrt(ev.length)), yz = [];
+        U.kutu(0, -.3, 0, 16, .3, 20, '#3f5f7a', { parlak: .05 }); for (let i = 0; i < 40; i++) U.elips((kesr(i) - .5) * 11, -.15, (kesr(i + 50) - .5) * 14, .5 + kesr(i + 9) * .5, .03, .4, i % 2 ? '#456a80' : '#3a5872', { parlak: 0 });
+        bag.forEach((b, i) => b.forEach(j => { if (j <= i) return; const A = ev[i], B = ev[j], ax = X(A.x), az = Z(A.y + 20 * k), bx = X(B.x), bz = Z(B.y + 20 * k), u = Math.hypot(bx - ax, bz - az); U.grup([(ax + bx) / 2, -.13, (az + bz) / 2], { r: [0, -Math.atan2(bz - az, bx - ax), 0] }, () => { U.kutu(0, 0, 0, u, .06, .36, '#a8aed8', { parlak: .05 }); for (let n = 0; n < u / .3; n++) U.yumusak(-u / 2 + .15 + n * .3, .03, (n % 2 - .5) * .16, .25, .04, .15, '#c0c6ea', { parlak: .05 }); });
+          if ((A.d === 1) !== (B.d === 1) && A.d !== 2 && B.d !== 2) { const [P, R] = A.d === 1 ? [[ax, az], [bx, bz]] : [[bx, bz], [ax, az]]; for (let n = 0; n < 5; n++) { const q = (n / 5 + g.t * .3) % 1; U.kure(P[0] + (R[0] - P[0]) * q, .05, P[1] + (R[1] - P[1]) * q, .075, '#ffffff', { isik: 1 }); } } }));
+        let oo = 0; for (let i = 0; i < 30; i++) { const x = kesr(i * 5) * 600, y = 70 + kesr(i * 5 + 2) * 520; if (ev.every(e => Math.hypot(e.x - x, e.y + 15 - y) > 62 * k) && oo++ < 12) Sus.agac(X(x), -.15, Z(y), .5, i % 2 ? '#3f7a68' : '#356a6a'); }
+        ev.forEach((e, i) => { const uyur = e.d === 1, cay = e.d === 2, z = k * (1 + Math.max(0, .25 - e.t) * .8), x = X(e.x), zz = Z(e.y + 20 * k), D = uyur ? '#5f68a8' : ['#fff1dc', '#cfeee4', '#ffd9c4', '#e8dcf8'][e.r], Ç = uyur ? '#3a4288' : ['#e0563c', '#e8883c', '#c8485a', '#3f8fa8'][e.r]; if (g.imlec === e) U.halka(x, -.02, zz, .85 * k, '#ffffff', { isik: 1 });
+          U.grup([x, -.14, zz], { s: z * 1.02 }, () => { U.yumusak(0, .05, 0, 1.06, .12, .9, '#8a90b8'); U.yumusak(0, .42, 0, .92, .74, .7, D); for (const q of [-1, 1]) for (let r = 0; r < 3; r++) U.yumusak(0, .84 + r * .1, q * (.34 - r * .12), 1.1 - r * .04, .1, .26, r % 2 ? karma(Ç, '#000000', .12) : Ç, { r: [q * .7, 0, 0] }); U.yumusak(0, 1.12, 0, 1.06, .1, .14, karma(Ç, '#ffffff', .25)); U.yumusak(.3, 1.16, -.1, .15, .34, .15, '#a8705a');
+            U.yumusak(0, .42, .35, .6, .58, .04, uyur ? '#2a3068' : '#ffdf90', { isik: uyur ? 0 : .75 }); U.yumusak(0, .1, .42, .7, .08, .16, '#8a5a3a'); const ten = '#f6c8a2', n = Math.sin(g.t * 3 + i) * .015; U.kure(0, .4 + n, .42, .23, ten); U.elips(0, .52 + n, .37, .245, .17, .22, e.r % 2 ? '#5a3320' : '#c9502f');
+            if (uyur) { for (const q of [-1, 1]) U.elips(q * .09, .42 + n, .63, .05, .012, .02, '#3a1a1a'); U.elips(0, .29 + n, .62, .06, .035 + Math.abs(Math.sin(g.t * 2 + i)) * .045, .03, '#6a1420'); } else { for (const q of [-1, 1]) { U.kure(q * .085, .42 + n, .625, .042, '#ffffff'); U.kure(q * .085, .42 + n, .655, .026, '#2a1010'); } U.elips(0, .3 + n, .63, .05, .018, .02, '#a8403a'); }
+            if (cay) { U.silindir(.3, .04, .68, .2, .03, '#ffffff', { parlak: 1 }); U.silindir(.3, .2, .68, .1, .28, '#d8481a', { isik: .35, parlak: 1 }); U.halka(.3, .35, .68, .11, '#ffffff', { parlak: 1 }); for (let q = 0; q < 2; q++) { const f = (g.t * .6 + q / 2 + i * .3) % 1; U.kure(.3 + Math.sin(g.t * 3 + q) * .04, .45 + f * .5, .68, .04 + f * .05, '#ffffff', { saydam: .6 * (1 - f), isik: .6 }); } } if (!uyur) { const f = (g.t * .3 + i * .17) % 1; U.kure(.3 + f * .15, 1.4 + f * .5, -.1, .05 + f * .08, '#dfe4ff', { saydam: .5 * (1 - f) }); } }); if (uyur) yz.push([x + .42 * k, .95 * k, zz, i]); });
+        U.bitir(c); c.save(); c.globalCompositeOperation = 'lighter'; for (const e of ev) if (e.d !== 1) isikla(c, e.x, e.y + 8, 62 * k, e.d === 2 ? '#ffb060' : '#ffd070', e.d === 2 ? .38 : .2); c.restore(); for (const [x, y, z, i] of yz) { const q = ekr(x, y, z); for (let n = 0; n < 2; n++) { const f = (g.t * .5 + n / 2 + i * .13) % 1; c.globalAlpha = Math.min(1, 2.2 * (1 - f)); yaz3(c, 'z', q[0] + f * 16, q[1] - f * 26, (17 + f * 15) * k, '#fff'); } } c.globalAlpha = 1;
       },
       ust(c) { const s = ev.filter(e => e.d !== 1).length; rect(c, 14, 10, 572, 42, '#232a55e8', 21); text(c, `Uyanık: ${s}`, 34, 32, 24, '#fff', 'left'); text(c, `En az ${hedef} ev uyanık kalmalı`, 566, 32, 24, '#ffd98a', 'right'); }
     };

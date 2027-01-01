@@ -8,7 +8,7 @@ const parmakli = matchMedia('(pointer:coarse)').matches;
 for (const [t, l] of Object.entries({
   Bulmaca: 'golge yanki kok terzi kartopu dunku bukalemun nilufer kazi karinca mimar domino salyangoz ev bavul su penguen ikiz aci',
   Beceri: 'fener ruzgar cayci dev coban koyun kure gezegen kaplumbaga balon mantar tren yumak ahtapot zurafa kuyruk', Sakin: 'karagoz esneme ay balina comlek' })) for (const o of OYUNLAR) if (!o.tur && l.split(' ').includes(o.id)) o.tur = t;
-let def = null, tur = null, durum = 'yok', son = 0, birik = 0;
+let def = null, tur = null, durum = 'yok', son = 0, birik = 0, agir = .016, sayac = 0;
 
 // Eklenme zamanı her yerde Türkiye saatiyle gösterilir
 const tarih = s => new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(s)).replace(/ (\d\d:\d\d)$/, ', $1').replace(',,', ',');
@@ -71,7 +71,7 @@ function kare(ts) {
   requestAnimationFrame(kare);
   const dt = Math.min(.1, (ts - son) / 1000); son = ts;
   if (durum !== 'oyna') return;
-  birik += dt;
+  birik += dt; if (def.uc && !def.tam) { agir = agir * .97 + dt * .03; if (++sayac > 90 && agir > .03 && U.kalite) { U.kalite--; sayac = 0; agir = .016; } } // yavaş cihazda efekt azalır
   while (birik >= 1 / 60 && !tur.bitti) { tur.adim(1 / 60); birik -= 1 / 60; }
   if (def.tam) tur.oyun.ciz(c, birik * 60); else tur.ciz(c, $('cv').width / 600, sakin);
   if (def.kalici && tur.skor > oku(def.id + '.seviye')) { yaz(def.id + '.seviye', tur.skor); if (tur.skor > oku(def.id)) yaz(def.id, tur.skor); }

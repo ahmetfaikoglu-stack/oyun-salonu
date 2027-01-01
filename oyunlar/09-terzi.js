@@ -1,5 +1,5 @@
 OYUNLAR.push({
-  id: 'terzi', ad: 'Ninenin Yorganı', is: "Kedi tırmaladı, dikmek sana kaldı", can: 3,
+  id: 'terzi', ad: 'Ninenin Yorganı', uc: true, is: "Kedi tırmaladı, dikmek sana kaldı", can: 3,
   eklendi: '2027-01-01T00:45:00+03:00',
   hikaye: "Kedi, ninenin elli yıllık yorganını boydan boya tırmaladı. Nine uyanmadan dik, yoksa ikiniz de yandınız.",
   nasil: [
@@ -28,22 +28,14 @@ OYUNLAR.push({
         if (il[1] && il[1].x < yol - 150) il.shift();
       },
       ciz(c) {
-        const K = 120, ren = ['#d9574a', '#f0b64a', '#3f9aa0', '#e88aa0', '#f4e3c3', '#7a5a9a'];
-        for (let x = Math.floor(yol / K) - 1; x < yol / K + 6; x++) for (let y = 0; y < 5; y++) {
-          const n = ((x * 7 + y * 11 + x * y * 3) % 6 + 6) % 6, px = x * K - yol, py = y * K, m = ren[(n + 3) % 6]; rect(c, px, py, K + 1, K + 1, ren[n]);
-          if ((x + y) % 3 === 0) for (const [a, b] of [[30, 30], [90, 30], [60, 60], [30, 90], [90, 90]]) disc(c, px + a, py + b, 8, m); else if ((x + y) % 3 === 1) star(c, px + 60, py + 60, 34, m); else poly(c, [[px + 60, py + 22], [px + 98, py + 60], [px + 60, py + 98], [px + 22, py + 60]], m);
-          c.setLineDash([7, 6]); c.strokeStyle = '#ffffffb0'; c.lineWidth = 2.5; c.strokeRect(px + 6, py + 6, K - 12, K - 12); c.setLineDash([]);
-        }
-        const ust = [], alt = []; for (let x = -10; x <= 620; x += 14) { const w = x + yol, y = yirtik(w), ac = (x < i.x ? 4 : 19) + Math.sin(w * .09) * 4; ust.push([x, y - ac]); alt.unshift([x, y + ac]); }
-        poly(c, [...ust, ...alt], '#fffdf6'); ust.forEach(([x, y], k) => { if (k % 2 && x > i.x) disc(c, x + 5, y + 14, 9, '#fffdf6'); }); line(c, ust, '#5a2436', 5); line(c, alt, '#5a2436', 5);
-        for (const h of il) {
-          const x = h.x - yol; if (x < -50 || x > 660) continue; if (!h.d) { c.strokeStyle = '#5a2436'; c.lineWidth = 13; c.beginPath(); c.ellipse(x, h.y, 14, h.r, 0, 0, TAU); c.stroke(); }
-          if (h.d === 1) line(c, [[x - 9, h.y - 20], [x + 9, h.y + 20]], '#1f3f8f', 5);
-          else { c.strokeStyle = h.d === 2 ? '#8f7f86' : '#ffb13d'; c.lineWidth = 7; c.beginPath(); c.ellipse(x, h.y, 14, h.r, 0, 0, TAU); c.stroke(); if (!h.d) { c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.ellipse(x, h.y, 14, h.r, 0, 3.3, 4.6); c.stroke(); } }
-        }
-        if (iz.length > 1) { const q = iz.map(([x, y]) => [x - yol, y]); line(c, q.map(([x, y]) => [x + 1, y + 5]), '#3a142066', 5); line(c, q, '#1f3f8f', 5); }
-        c.save(); c.translate(i.x, i.y); c.rotate(i.v / 520); poly(c, [[-26, -4], [-20, -8], [26, -4], [66, 0], [26, 4], [-20, 8], [-26, 4]], '#e4ebf2'); poly(c, [[-24, 5], [26, 1], [66, 0], [26, 4], [-20, 8]], '#93a3b8'); oval(c, -12, 0, 7, 2.6, '#5a2436'); c.restore();
-        disc(c, i.x - 12, i.y, 3, '#1f3f8f');
+        const Y = On({ gok: ['#f4d8c0', '#e8b8a0'], yer: '#a06a5a', gunes: [-.5, .7, .55], gunesRenk: '#fff0dc', guc: .95, ortam: .62 }), X = KX, K = 120, ren = ['#d9574a', '#f0b64a', '#3f9aa0', '#e88aa0', '#f4e3c3', '#7a5a9a'];
+        for (let x = Math.floor(yol / K) - 1; x < yol / K + 6; x++) for (let y = 0; y < 5; y++) { const n = ((x * 7 + y * 11 + x * y * 3) % 6 + 6) % 6, m = ren[(n + 3) % 6], px = X(x * K - yol + 60), py = Y(y * K + 60); U.yumusak(px, py, -.7, 1.99, 1.99, .8, ren[n], { parlak: .03 }); for (let i = 0; i < 4; i++) { const q = -.66 + i * .44; for (const s of [-1, 1]) { U.elips(px + q, py + s * .86, -.29, .1, .022, .02, '#fff6ea'); U.elips(px + s * .86, py + q, -.29, .022, .1, .02, '#fff6ea'); } }
+          const t = (((x + y) % 3) + 3) % 3; if (!t) for (const [a, b] of [[-.45, .45], [.45, .45], [0, 0], [-.45, -.45], [.45, -.45]]) U.elips(px + a, py + b, -.3, .15, .15, .06, m, { parlak: .1 }); else if (t === 1) for (let i = 0; i < 5; i++) { const q = i * TAU / 5 + TAU / 4; U.grup([px + Math.cos(q) * .26, py + Math.sin(q) * .26, -.31], { r: [0, 0, q - TAU / 4] }, () => U.koy('koni', 0, .05, 0, .36, .46, .12, m, { parlak: .1 })); } else U.yumusak(px, py, -.31, .8, .8, .12, m, { r: [0, 0, TAU / 8], parlak: .1 }); }
+        for (let x = -12; x <= 615; x += 17) { const w = Math.round((x + yol) / 17) * 17, xx = w - yol, y = yirtik(w), ac = ((xx < i.x ? 4 : 20) + Math.sin(w * .09) * 4) / 60; U.elips(X(xx), Y(y), -.3, .24, ac + .03, .14, '#fffdf6', { parlak: 0, isik: .1 }); if (xx > i.x) { U.kure(X(xx), Y(y) + Math.sin(w) * .12, -.16, .17 + kesr(w) * .07, '#ffffff', { parlak: 0, isik: .12 }); } for (const s of [-1, 1]) U.elips(X(xx), Y(y) + s * (ac + .05), -.24, .17, .05, .08, '#6a2c40', { r: [0, 0, (yirtik(w - 9) - yirtik(w + 9)) / 18] }); if (xx < i.x - 8 && w % 34 === 0) U.cubuk([X(xx - 7), Y(y - 15), -.16], [X(xx + 7), Y(y + 15), -.16], .035, '#2f5ad0', { parlak: .6 }); }
+        for (const h of il) { const x = h.x - yol; if (x < -50 || x > 660) continue; if (h.d === 1) { U.cubuk([X(x - 9), Y(h.y - 20), 0], [X(x + 9), Y(h.y + 20), 0], .055, '#2f5ad0', { parlak: .7 }); U.cubuk([X(x + 9), Y(h.y - 20), 0], [X(x - 9), Y(h.y + 20), 0], .055, '#2f5ad0', { parlak: .7 }); } else U.koy('halka', X(x), Y(h.y), .1, h.r / 30, .8, .95, h.d === 2 ? '#9a8a90' : '#ffb52e', { r: [0, Math.PI * .36, TAU / 4], parlak: 1, isik: h.d ? 0 : .28 }); }
+        const q = iz.filter((_, k) => k % 3 === iz.length % 3 || k === iz.length - 1).map(([x, y]) => [X(x - yol), Y(y), .12 + Math.sin(x * .03) * .08]); for (let k = 1; k < q.length; k++) U.cubuk(q[k - 1], q[k], .045, '#2f5ad0', { parlak: .7 });
+        U.grup([X(i.x), Y(i.y), .15], { s: 1, r: [0, 0, -i.v / 520] }, () => { U.silindir(.1, 0, 0, .065, 1, '#e8f0f8', { r: [0, 0, TAU / 4], parlak: 1 }); U.koni(.85, 0, 0, .065, .52, '#e8f0f8', { r: [0, 0, -TAU / 4], parlak: 1 }); U.elips(-.42, 0, 0, .14, .1, .065, '#e8f0f8', { parlak: 1 }); U.elips(-.42, 0, .05, .08, .04, .03, '#5a2436'); });
+        U.grup([X(66), Y(545), .8], { s: 1 }, () => { const u = seri > 2 ? Math.abs(Math.sin(g.t * 8)) * .15 : 0; U.elips(0, 0, 0, .52, .36, .3, '#e89a4a'); U.kure(.42, .3 + u, .12, .32, '#e89a4a'); for (const s of [-1, 1]) { U.koni(.42 + s * .18, .63 + u, .1, .1, .22, '#e89a4a'); U.elips(.3 + s * .2, -.28, .2, .14, .1, .16, '#fff0dc'); } Sus.goz(.44, .36 + u, .38, .06, .12, 1, 0); U.kure(.45, .25 + u, .44, .04, '#ff7a8a'); U.cubuk([-.45, 0, 0], [-.75, .4 + Math.sin(g.t * 3) * .15, 0], .08, '#d8843a'); }); U.bitir(c);
       },
       ust(c) { if (seri > 2) rect(c, 300 - 125 * HUD, 32 - 18 * HUD, 250 * HUD, 36 * HUD, '#2a0a10b0', 18 * HUD); if (seri > 2) text(c, seri + ' ilmek üst üste', 300, 32, 22 * HUD, '#fff'); }
     };

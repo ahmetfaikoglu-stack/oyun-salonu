@@ -1,5 +1,5 @@
 OYUNLAR.push({
-  id: 'kok', ad: 'Kök Sal', is: "Yukarıda bir fidan, aşağıda susuz bir kök",
+  id: 'kok', ad: 'Kök Sal', uc: true, is: "Yukarıda bir fidan, aşağıda susuz bir kök",
   eklendi: '2027-01-01T00:45:00+03:00',
   hikaye: "Yukarıda minicik bir fidan suyunu bekliyor. Aşağısı karanlık, taşlı ve derin.",
   nasil: [
@@ -33,19 +33,13 @@ OYUNLAR.push({
         if (su <= 0) g.bit('Kök ' + g.skor + ' cm derinde susuz kaldı.');
       },
       ciz(c) {
-        c.translate(0, -cam); const ren = ['#6b3f26', '#7d3b22', '#6a2f2a', '#54283a'];
-        for (let i = Math.floor(cam / 400); i * 400 < cam + 640; i++) { c.fillStyle = ren[i % 4]; c.beginPath(); c.moveTo(-20, i * 400 + 40); for (let x = 0; x <= 640; x += 80) c.lineTo(x, i * 400 + 40 + Math.sin(x / 70 + i * 2) * 14); c.lineTo(620, i * 400 + 480); c.lineTo(-20, i * 400 + 480); c.fill(); }
-        for (let i = Math.floor(cam / 40); i < cam / 40 + 17; i++) oval(c, (i * 173) % 600, i * 40 + 90, 6, 3, '#ffffff1c', i);
-        if (cam < 90) {
-          rect(c, -20, -40, 640, 90, '#bfe9f2'); disc(c, 500, 12, 22, '#ffd23f'); c.fillStyle = '#5fa83a'; c.beginPath(); c.moveTo(-20, 62); for (let x = 0; x <= 620; x += 20) c.lineTo(x, x % 40 ? 40 : 52); c.lineTo(620, 62); c.fill();
-          line(c, [[300, 56], [300, 22]], '#4b8a2c', 6); oval(c, 283, 20, 19, 9, '#7cc84a', .5); oval(c, 317, 16, 19, 9, '#5fa83a', -.5);
-        }
-        for (const d of damla) { const s = 1 + Math.sin(g.t * 5 + d.x) * .07; c.fillStyle = '#4cc3f5'; c.beginPath(); c.moveTo(d.x, d.y - 21 * s); c.bezierCurveTo(d.x + 5, d.y - 9, d.x + 15 * s, d.y - 2, d.x + 14 * s, d.y + 5); c.arc(d.x, d.y + 5, 14 * s, 0, Math.PI); c.bezierCurveTo(d.x - 15 * s, d.y - 2, d.x - 5, d.y - 9, d.x, d.y - 21 * s); c.fill(); oval(c, d.x - 5, d.y + 4, 3, 5, '#d5f4ff', .3); }
-        for (const t of tas) { const q = t.s.map((s, i) => [t.x + Math.cos(i / 8 * TAU) * t.r * s, t.y + Math.sin(i / 8 * TAU) * t.r * s]); poly(c, q, '#8d8078'); poly(c, q.map(([x, y]) => [t.x + (x - t.x) * .72 - t.r * .14, t.y + (y - t.y) * .72 - t.r * .16]), '#b5a89c'); }
-        const n = iz.length, gor = iz.slice(Math.max(0, n - 130)); gor.push([u.x, u.y]);
-        for (let i = 6; i < gor.length - 3; i += 7) { const [x, y] = gor[i], s = i % 2 ? 1 : -1; line(c, [[x, y], [x + s * 15, y + 9], [x + s * 24, y + 22]], '#d9b98a', 2.5); }
-        line(c, gor, '#d9b98a', 13); line(c, gor.map(([x, y]) => [x - 2, y]), '#f6e3bd', 6);
-        disc(c, u.x, u.y, 10, '#f6e3bd'); disc(c, u.x - 4, u.y + 1, 2.3, '#3a1c10'); disc(c, u.x + 4, u.y + 1, 2.3, '#3a1c10');
+        const Y0 = On({ gok: ['#5a3040', '#3a1c28'], yer: '#6a4030', gunesRenk: '#ffe4c0', guc: .85, ortam: .62 }), Y = y => Y0(y - cam), X = KX, REN = ['#7d4a2c', '#8f4428', '#7a3836', '#623048', '#4a3458', '#5a4a3c'];
+        for (let i = Math.floor((cam - 60) / 60); i * 60 < cam + 680; i++) for (let j = 0; j < 9; j++) { const q = kesr(i * 13 + j * 7), K = Math.floor((i * 60 + Math.sin(j * 1.3 + i) * 50) / 400), C = REN[((K % 6) + 6) % 6]; if (i * 60 > 20) U.yumusak(X(j * 75 + (i % 2) * 30), Y(i * 60 + 30), -1 - q * .25, 1.34, 1.1, .6, karma(C, q > .5 ? '#ffffff' : '#000000', .03 + q * .06), { parlak: .03 }); if (q > .72 && i * 60 > 80) { if (q > .93) U.grup([X(j * 75), Y(i * 60 + 30), -.55], { r: [0, 0, q * 50] }, () => { U.cubuk([-.14, 0, 0], [.14, 0, 0], .045, '#f0e4cc'); for (const s of [-1, 1]) for (const r of [-1, 1]) U.kure(s * .16, r * .05, 0, .06, '#f0e4cc'); }); else if (q > .88) U.koni(X(j * 75), Y(i * 60 + 30), -.6, .11, .3, ['#7fe0ff', '#ff9ad0', '#a0ffb0'][i % 3 < 0 ? 0 : i % 3], { isik: .6, parlak: 1, r: [0, 0, q * 40] }); else U.kure(X(j * 75), Y(i * 60 + 30), -.62, .05 + q * .05, '#c8a888'); } }
+        if (cam < 320) { U.kutu(0, Y(-60), -1.5, 12, 3.3, .5, '#a8e0f4', { isik: .8 }); U.kure(X(500), Y(6), -.9, .4, '#ffd84a', { isik: 1 }); Sus.bulut(X(130), Y(4), -.9, .45); for (let i = 0; i < 46; i++) { U.koni(X(i * 13.5), Y(46), -.5 + (i % 3) * .25, .1, .34 + kesr(i) * .2, i % 2 ? '#62b440' : '#4f9a36'); } U.yumusak(0, Y(62), -.5, 11, .3, 1.2, '#6a3c22'); U.cubuk([0, Y(66), 0], [0, Y(18), 0], .06, '#4f9a36'); for (const s of [-1, 1]) U.elips(s * .28, Y(20 - s * 3), 0, .3, .1, .16, s > 0 ? '#6fc848' : '#8adc58', { r: [0, 0, s * .45], parlak: .5 }); U.kure(0, Y(12), 0, .1, '#a8ec70'); }
+        for (const d of damla) if (d.y > cam - 40 && d.y < cam + 660) { const q = Math.sin(g.t * 4 + d.x) * .05; U.kure(X(d.x), Y(d.y + 5) + q, 0, .24, '#3fb8f8', { parlak: 1, isik: .35 }); U.koni(X(d.x), Y(d.y - 12) + q, 0, .2, .36, '#3fb8f8', { parlak: 1, isik: .35 }); U.elips(X(d.x - 5), Y(d.y + 3) + q, .2, .05, .08, .03, '#ffffff', { isik: 1 }); }
+        for (const t of tas) if (t.y > cam - 80 && t.y < cam + 690) { const r = t.r / 60; U.elips(X(t.x), Y(t.y), -.1, r * .92, r * .9, .5, '#9a8f8a', { parlak: .15 }); t.s.forEach((s, i) => { const b = i / 8 * TAU; U.grup([X(t.x) + Math.cos(b) * r * .6, Y(t.y) + Math.sin(b) * r * .6, .05], { r: [s * 20, s * 30, b] }, () => U.yumusak(0, 0, 0, r * .68 * s, r * .66, .5, i % 2 ? '#a89c94' : '#8a7f7c', { parlak: .15 })); }); U.kure(X(t.x) - r * .2, Y(t.y) + r * .2, .32, r * .24, '#c4b8ae'); }
+        const n = iz.length, gor = iz.slice(Math.max(0, n - 90)); gor.push([u.x, u.y]); for (let i = 1; i < gor.length; i++) { const a_ = gor[i - 1], b = gor[i], k = .1 + Math.min(.05, (gor.length - i) * .0012); U.cubuk([X(a_[0]), Y(a_[1]), .15], [X(b[0]), Y(b[1]), .15], k, '#ead0a0', { parlak: .2 }); if (i % 2) U.kure(X(b[0]), Y(b[1]), .15, k, i % 4 === 1 ? '#f4dfb4' : '#ead0a0'); if (i > 5 && i < gor.length - 3 && i % 7 === 0) { const s = i % 2 ? 1 : -1; U.cubuk([X(b[0]), Y(b[1]), .1], [X(b[0] + s * 16), Y(b[1] + 10), .05], .035, '#d8b886'); U.cubuk([X(b[0] + s * 16), Y(b[1] + 10), .05], [X(b[0] + s * 25), Y(b[1] + 24), 0], .022, '#d8b886'); } }
+        U.kure(X(u.x), Y(u.y), .22, .2, '#fbeac4', { isik: .1 }); for (const s of [-1, 1]) { U.kure(X(u.x) + s * .08, Y(u.y) + .03, .39, .055, '#ffffff'); U.kure(X(u.x) + s * .08 + Math.cos(a) * .02, Y(u.y) + .015, .43, .03, '#3a1c10'); U.kure(X(u.x) + s * .13, Y(u.y) - .05, .36, .03, '#ff9a8a'); } U.isik(X(u.x), Y(u.y), 1.5, '#ffe0a0', 3); U.bitir(c);
       },
       ust(c) { bar(c, 'Su', su, su < .3 ? '#ff5a4f' : '#4cc3f5'); }
     };
