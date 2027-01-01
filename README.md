@@ -14,3 +14,5 @@ Tarayıcıda oynanan küçük, özgün Türkçe oyunlar. Kurulum gerekmez: `inde
 
 ## 3D oyunlar
 `uc: true` olan oyunlar `uc.js` motorunu kullanır (WebGL2, dış bağımlılık yok): `U.sahne({...})`, şekiller (`U.kutu`, `U.kure`, `U.grup`...), sonra `U.bitir(c)`. `kit.js` içinde ortak parçalar var: dönen kamera, sonsuz bölümler, geri çekip bırakma, ağaç ve çiçek gibi süsler.
+
+`tam: true` olan oyunlar (Kızıl Avlu) tüm ekranı kaplar; kendi tuvalini, göstergelerini ve girdilerini `bagla(kap, api)` ile kurar, `kaldir()` ile söker. `avlu-motor.js` bu oyunun çizim motorudur (gölge, seken ışık, doku üretimi), `avlu-harita.js` haritası, çarpışması ve yol bulmasıdır.

@@ -33,7 +33,7 @@ for (const o of sirali) {
 // Arama ve tür seçimi
 let turu = 'Hepsi'; const duz = s => s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
 const suz = () => { const q = duz($('ara').value.trim()); let n = 0; for (const { o, a } of kartlar) { a.hidden = !((turu === 'Hepsi' || turu === o.tur || turu === '3D' && o.uc) && duz([o.ad, o.is, o.tur, o.hikaye].join(' ')).includes(q)); if (!a.hidden) n++; } $('bos').hidden = n > 0; };
-$('turler').append(...['Hepsi', 'Bulmaca', 'Beceri', 'Strateji', 'Sakin', '3D'].map(t => { const b = document.createElement('button'); b.textContent = t; b.setAttribute('aria-pressed', t === turu); b.onclick = () => { turu = t; for (const k of $('turler').children) k.setAttribute('aria-pressed', k === b); suz(); }; return b; }));
+$('turler').append(...['Hepsi', 'Bulmaca', 'Beceri', 'Strateji', 'Sakin', 'Aksiyon', '3D'].map(t => { const b = document.createElement('button'); b.textContent = t; b.setAttribute('aria-pressed', t === turu); b.onclick = () => { turu = t; for (const k of $('turler').children) k.setAttribute('aria-pressed', k === b); suz(); }; return b; }));
 $('ara').oninput = suz;
 $('rast').onclick = () => { location.hash = pick(OYUNLAR).id; };
 
@@ -45,22 +45,26 @@ function boyut() {
 
 const ortu = (t, p, b, l = []) => { $('ol').replaceChildren(...l.map(x => { const e = document.createElement('li'); e.textContent = x; return e; })); $('ol').hidden = !l.length; $('ot').textContent = t; $('op').textContent = p; $('go').textContent = b; $('ov').hidden = false; };
 const bilgi = () => { $('sc').textContent = 'Skor ' + tur.skor + (def.can ? ' · Can ' + Math.max(0, tur.can) : ''); $('hs').textContent = 'Rekor ' + oku(def.id); };
+// Tam ekran oyunlar kendi tuvalini, göstergesini ve girdisini kurar
+const tam = () => { if (def.tam) tur.oyun.bagla($('frame'), { dur, oynuyor: () => durum === 'oyna' }); };
 function ac() {
   def = OYUNLAR.find(o => '#' + o.id === location.hash) || null;
+  tur?.oyun.kaldir?.(); $('play').classList.remove('tam', 'oyna');
   $('hall').hidden = !!def; $('play').hidden = !def; tur = null; durum = 'yok';
   if (!def) return;
   $('name').textContent = def.ad; $('how').textContent = parmakli ? def.dokun : def.tus; $('ek').hidden = !def.dugme; $('ek').replaceChildren(...(def.dugme || []).map((ad, i) => { const b = document.createElement('button'); b.className = 'b y'; b.textContent = ad; b.onclick = () => { if (durum === 'oyna') { tur.oyun.dugme(i); $('cv').focus({ preventScroll: true }); } }; return b; }));
-  tur = new Tur(def); durum = 'bekle'; bilgi(); boyut(); tur.ciz(c, $('cv').width / 600, sakin);
+  if (def.tam) $('play').classList.add('tam');
+  tur = new Tur(def); durum = 'bekle'; bilgi(); tam(); boyut(); tur.ciz(c, $('cv').width / 600, sakin);
   ortu(def.ad, def.hikaye, 'Başla', def.nasil); $('go').focus({ preventScroll: true });
 }
 function basla() {
   Ses.wake();
-  if (durum !== 'dur') tur = new Tur(def);
+  if (durum === 'son' || durum === 'bekle' && !def.tam) { tur.oyun.kaldir?.(); tur = new Tur(def); tam(); }
   parmak = null; boyut();
-  durum = 'oyna'; birik = 0; $('ov').hidden = true; $('cv').focus({ preventScroll: true });
+  durum = 'oyna'; if (def.tam) { $('play').classList.add('oyna'); tur.oyun.devam(); } birik = 0; $('ov').hidden = true; $('cv').focus({ preventScroll: true });
 }
 function dur() {
-  if (durum === 'oyna') { durum = 'dur'; tur.keys = {}; tur.ptr.down = false; if (tur.dok) tur.dok = {}; ortu('Mola', 'Oyun seni bekliyor.', 'Devam et', def.nasil); }
+  if (durum === 'oyna') { durum = 'dur'; $('play').classList.remove('oyna'); tur.oyun.birak?.(); tur.keys = {}; tur.ptr.down = false; if (tur.dok) tur.dok = {}; ortu('Mola', 'Oyun seni bekliyor.', 'Devam et', def.nasil); }
   else if (durum === 'dur') basla();
 }
 function kare(ts) {
@@ -69,11 +73,11 @@ function kare(ts) {
   if (durum !== 'oyna') return;
   birik += dt;
   while (birik >= 1 / 60 && !tur.bitti) { tur.adim(1 / 60); birik -= 1 / 60; }
-  tur.ciz(c, $('cv').width / 600, sakin);
+  if (def.tam) tur.oyun.ciz(c, birik * 60); else tur.ciz(c, $('cv').width / 600, sakin);
   if (def.kalici && tur.skor > oku(def.id + '.seviye')) { yaz(def.id + '.seviye', tur.skor); if (tur.skor > oku(def.id)) yaz(def.id, tur.skor); }
   bilgi();
   if (tur.bitti) {
-    durum = 'son'; const eski = oku(def.id), rekor = tur.skor > eski;
+    durum = 'son'; $('play').classList.remove('oyna'); if (document.pointerLockElement) document.exitPointerLock(); const eski = oku(def.id), rekor = tur.skor > eski;
     if (rekor) yaz(def.id, tur.skor);
     bilgi(); ortu(rekor ? 'Yeni rekor: ' + tur.skor : 'Skor: ' + tur.skor, tur.bitti, 'Bir daha');
     $('go').disabled = true; setTimeout(() => { $('go').disabled = false; if (durum === 'son') $('go').focus({ preventScroll: true }); }, 600);
@@ -88,7 +92,7 @@ const TUS = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u
 addEventListener('keydown', e => {
   if (!def) return;
   if (e.code === 'Escape' || e.code === 'KeyP') return dur();
-  const k = TUS[e.code]; if (!k || durum !== 'oyna') return;
+  const k = TUS[e.code]; if (!k || durum !== 'oyna' || def.tam) return;
   if (e.target.closest?.('button') && k === 'act') return;
   e.preventDefault(); if (e.repeat) return;
   tur.keys[k] = true; if (k === 'act') tur.hit = true; else { tur.mode = 'key'; tur.yon = k; }
@@ -108,7 +112,7 @@ const birak = e => {
   parmak = null;
 };
 P.addEventListener('pointerdown', e => {
-  if (durum !== 'oyna' || e.target.closest('button,#ov')) return;
+  if (durum !== 'oyna' || def.tam || e.target.closest('button,#ov')) return;
   const dokunma = e.pointerType !== 'mouse' || !!def.fareKaydir;
   if (e.pointerType === 'mouse' && e.target !== $('cv')) return;
   // Çok parmaklı oyunlarda her parmak ayrı sayılır
@@ -120,7 +124,7 @@ P.addEventListener('pointerdown', e => {
   konum(e); tur.ptr.down = true; tur.hit = true;
 });
 P.addEventListener('pointermove', e => {
-  if (durum !== 'oyna') return;
+  if (durum !== 'oyna' || def.tam) return;
   if (parmak && e.pointerId === parmak.id && cevirir()) { if (Math.hypot(e.clientX - parmak.x0, e.clientY - parmak.y0) > 9) parmak.kaydi = true; if (parmak.kaydi) { const k = 600 / $('cv').clientWidth; tur.oyun.cevir((e.clientX - parmak.x) * k, (e.clientY - parmak.y) * k); parmak.x = e.clientX; parmak.y = e.clientY; } return; }
   if (e.pointerType === 'mouse' && !def.fareKaydir) { if (parmak || e.target === $('cv')) konum(e); return; }
   if (!parmak || e.pointerId !== parmak.id) return;
