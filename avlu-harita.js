@@ -1,4 +1,4 @@
-// Kızıl Avlu haritası: 2 metrelik karelerden kurulan çarşı. Çizim ağı, çarpışma kutuları, ışın ve yol bulma burada.
+// Paslı Çarşı haritası: 2 metrelik karelerden kurulan çarşı. Çizim ağı, çarpışma kutuları, ışın ve yol bulma burada.
 // İlk istendiğinde bir kez kurulur: avluAl()
 let avluHazir = null; const avluAl = () => avluHazir ??= (() => {
   const M = `##############################

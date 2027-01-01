@@ -1,4 +1,4 @@
-// Kızıl Avlu'nun grafik motoru (WebGL2): HDR, gölge haritaları, hacimsel sekme ışığı, ekran kartında üretilen dokular.
+// Paslı Çarşı'nın grafik motoru (WebGL2): HDR, gölge haritaları, hacimsel sekme ışığı, ekran kartında üretilen dokular.
 // Kullanım: F.hazirla(ağ, kutular) bir kez; her karede F.par/F.kat ile parçalar eklenir, sonra F.ciz(kamera...).
 const Mt = { // 3x4 matris: üç eksen ve konum
   I: () => [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
