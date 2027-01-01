@@ -20,7 +20,7 @@ OYUNLAR.push({
         tr = tr.filter(t => t.x < 8.4); for (const b of buhar) b.t += dt; buhar = buhar.filter(b => b.t < 1);
       },
       ciz(c) {
-        U.sahne({ goz: [.55, 11.6, 8.6], hedef: [.55, 0, .25], aci: 47, gok: ['#f2c48a', '#fbe8cc'], yer: '#b0805a', gunes: [-.5, .85, .45], alan: 8.5, sis: [50, 120] });
+        U.sahne({ goz: [1.5, 11.8, 8.8], hedef: [1.5, 0, .25], aci: 47, gok: ['#f2c48a', '#fbe8cc'], yer: '#b0805a', gunes: [-.5, .85, .45], alan: 8.5, sis: [50, 120] });
         U.kutu(0, -.35, 0, 50, .3, 50, '#c98f5f', { parlak: .2 }); for (let i = -12; i < 12; i++) U.kutu(0, -.195, i * 1.4, 50, .01, .05, '#a9713f'); U.yumusak(-.2, -.14, 0, 12, .16, 9.4, '#3f8f86', { parlak: 0 }); U.yumusak(-.2, -.1, 0, 11.3, .16, 8.7, '#57ab98', { parlak: 0 }); for (let i = 0; i < 16; i++) U.silindir(-5.1 + (i % 8) * 1.4, -.015, i < 8 ? -3.9 : 3.9, .13, .02, '#f7e2b0');
         const ray = (a, b, x0, x1) => { const n = Math.ceil((x1 - x0) / .32); for (let i = 0; i < n; i++) { const x = x0 + (i + .5) * (x1 - x0) / n, d = .16, z = Zz(x, a, b), t = Math.atan2(Zz(x + d, a, b) - Zz(x - d, a, b), 2 * d); U.grup([x, 0, z], { r: [0, -t, 0] }, () => { U.kutu(0, .01, 0, .13, .05, .62, '#8a5a3c'); for (const s of [-1, 1]) U.kutu(0, .06, s * .2, .37, .06, .06, '#dfe5ea', { parlak: .9 }); }); } };
         ray(0, 0, -7, A); for (const a of [-1, 1]) { ray(a, 0, A, B); for (const b of [-1, 1]) ray(a, b, B, S + .4); }
