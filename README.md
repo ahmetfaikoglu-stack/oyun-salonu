@@ -21,7 +21,7 @@ Tarayıcıda oynanan küçük, özgün Türkçe oyunlar. Kurulum gerekmez: `inde
 
 ## Saha Kenarı (menajerlik)
 - `menajer-motor.js`: oyunun ekrandan bağımsız motoru (`Mnj`). Takvim, maç, transfer, para, gelişim. Dünya tek bir JSON nesnesidir.
-- `menajer-veri.js`: kulüpler ve oyuncular. Kadrolar 1 Ocak 2027 tarihli Vikipedi kulüp ve oyuncu sayfalarından derlendi ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.tr)); bu dosya aynı lisansla paylaşılır. Güç ve potansiyel değerleri oyunun kendi değerlendirmesidir, sözleşme süreleri ve bazı yaşlar tahminidir.
+- `menajer-veri.js`: kulüpler ve oyuncular. Kadrolar 1 Ocak 2027 tarihli Vikipedi kulüp ve oyuncu sayfalarından derlendi ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.tr)); bu dosya aynı lisansla paylaşılır. Güç ve potansiyel değerleri oyunun kendi değerlendirmesidir, sözleşme süreleri ve bazı yaşlar tahminidir. `menajer-gecmis.js` oyuncuların gerçek kulüp geçmişidir (Vikipedi, CC BY-SA 4.0); `index.html` içinde yoktur, oyun açılınca kendisi yükler.
 - `menajer-yorum.js`: maç anlatımı.
 - `oyunlar/83-menajer.js`: ekranlar. Kayıtlar tarayıcıda (IndexedDB) tutulur, dosya olarak da indirilebilir.
 
