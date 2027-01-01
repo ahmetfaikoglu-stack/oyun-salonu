@@ -1,0 +1,28 @@
+// Saha Kenarı: maç anlatımı. {a} vuran/asıl oyuncu, {b} ikinci oyuncu, {t} takım, {r} rakip. Adlara ek getirmeyen cümleler seçildi.
+const MnjYorum = (() => {
+  const S = l => l[Math.floor(Math.random() * l.length)];
+  const KUR = {
+    akan: [['{b} ara pasını bıraktı, {a} ceza sahasında!', '{b} topu kazandı, çabuk oynadı... {a} şut açısı arıyor!', 'Duvar pası! {b} ve {a} savunmayı deldi!', '{b} içeri çevirdi, {a} altıpasa daldı!', '{t} sabırla işledi; {b} gördü, {a} kaleyi karşısına aldı!', '{b} topuğuyla bıraktı, {a} vuruyor!', '{b} çizgiye indi, geriye çıkardı... {a} geliyor!'], ['{a} bir adam geçti, bir daha geçti... Vuruyor!', '{a} dönen topu önünde buldu!', 'Savunma uzaklaştıramadı, {a} fırsatı kokladı!', '{a} ceza sahasında dönüp vurdu!']],
+    kafa: [['{b} kanattan ortaladı, {a} yükseliyor!', '{b} arka direğe kesti, {a} orada!', 'Yumuşacık bir orta, gönderen {b}... {a} kafayı vuruyor!', '{b} erken ortaladı, {a} iki stoperin arasında!'], ['Ceza sahasında karambol, {a} kafayı vuruyor!', 'Uzun taç içeri düştü, {a} yükseldi!']],
+    uzak: [['{b} geriye çıkardı, {a} gelişine vurdu!', '{b} boşalttı, {a} otuz metreden deniyor!'], ['{a} kaleyi uzaktan yokluyor!', '{a} önünü açtı, ceza yayından şut!', 'Kimse basmıyor... {a} çekti!']],
+    korner: [['Korneri {b} kullanıyor... {a} kafayı vurdu!', '{b} korneri ön direğe kesti, {a} dokunuyor!', 'Köşeden {b}, içeride {a}!'], ['Korner karambolünde top {a} önünde!']],
+    sv: [[], ['{a} serbest vuruşta topun başında. Baraj kuruldu... Vurdu!', 'Tehlikeli yerden serbest vuruş. {a} gerildi, vuruyor!']],
+    kontra: [['Hızlı hücum! {b} uzun oynadı, {a} kaleciyle karşı karşıya!', '{t} topu kaptı ve fırladı! {b} derine attı, {a} koşuyor!'], ['Savunma ileride yakalandı! {a} tek başına gidiyor!']],
+    pen: [[], ['{a} penaltı noktasında. Derin bir nefes... Geliyor!', 'Topun başında {a}. Kaleci çizgide bekliyor... Vurdu!']]
+  };
+  const GOL = ['GOOOL! {a}!', 'GOL! {a} ağları sarstı!', 'İşte gol! Golün sahibi {a}!', 'GOOOL! Tribünler ayakta, {a} koşuyor!', 'Top ağlarda! {a} affetmedi!'], GOLP = ['GOL! {a} penaltıda hata yapmadı!', 'Kaleciyi ters köşeye yatırdı! Gol, {a}!'], GOLK = ['GOOOL! {a} kafayla yolladı!', 'Ne yükseliş! {a} topu ağlara gömdü!'], GOLU = ['İNANILMAZ GOL! {a} doksana taktı!', 'GOOOL! {a} uzaktan fişekledi!'], GOLS = ['GOL! {a} barajın üstünden doksana astı!', 'Muhteşem serbest vuruş! Gol, {a}!'];
+  const T = {
+    kur: ['Kaleci {b} uzandı ve çeldi!', '{b} gole izin vermedi!', 'Harika refleks! {b} kurtardı.', '{b} iki hamlede kontrol etti.', '{b} köşeye uçtu, kornere çeldi!'], kurp: ['{b} PENALTIYI KURTARDI!', 'Köşeyi bildi! {b} penaltıyı çıkardı!'],
+    dis: ['Top az farkla dışarıda! Vuran {a}.', 'Üstten auta gitti. {a} başını sallıyor.', '{a} kötü vurdu, top autta.', 'Yan ağlar! Tribün gol sandı, {a} da öyle.', 'Dışarı! {a} başını ellerinin arasına aldı.', 'Savunma baskı yaptı, {a} isabet bulamadı.'], disp: ['DIŞARI! {a} penaltıyı kaçırdı!'],
+    dir: ['DİREK! {a} gole çok yaklaştı!', 'Üst direkten döndü! {r} şanslı.'], blok: ['{b} araya girdi, tehlike uzaklaştı.', '{b} kendini topun önüne attı!'],
+    sari: ['Sarı kart: {a}.', '{a} geç kaldı, hakem sarı kartına başvurdu.', 'Hakem oyunu durdurdu. {a} sarı kart gördü.'], kir: ['KIRMIZI KART! {a} oyun dışı!'], kir2: ['İkinci sarıdan KIRMIZI! {a} takımını eksik bıraktı!'],
+    penv: ['PENALTI! Hakem beyaz noktayı gösterdi! {t} kullanacak.'], kor: ['{t} korner kazandı.', 'Korner, kullanan {a}. Savunma uzaklaştırdı.'], fau: ['{a} faul yaptı, {b} yerde.', 'Orta sahada faul. {b} düdüğü aldı.'], sak: ['{a} yerde kaldı, sağlık ekibi sahada.', '{a} devam edemeyecek gibi görünüyor.'],
+    oyun: ['{t} topu çeviriyor, acele etmiyor.', '{a} orta sahada topu iyi sakladı.', '{a} baskıdan zarif bir dönüşle çıktı.', '{b} araya girdi, top yeniden {r} kontrolünde.', 'Oyun orta alanda sıkıştı.', '{t} kanatları zorluyor.', '{a} uzun top denedi, {b} önce davrandı.', 'Top taçta. Tempo düştü.', '{a} arkadaşlarını öne çağırıyor.', '{t} rakip yarı alana yerleşti.', '{a} ile {b} arasında sert ama temiz bir mücadele.', 'Yedek kulübesinde hareket var.'],
+    pgol: ['{a} GOL! Seri {s}.'], pkac: ['{a} KAÇIRDI! Seri {s}.'], ara: ['İlk yarı sona erdi.'], son: ['Hakem son düdüğü çaldı.'], uzat: ['Doksan dakika yetmedi. Uzatmalara gidiyoruz.'], uzara: ['Uzatmanın ilk yarısı bitti.'], penb: ['Eşitlik bozulmadı. Sıra penaltılarda!']
+  };
+  const KONUS = { ov: ['Harika oynuyorsunuz, aynen böyle!', 'Öv'], devam: ['Sakin kalın, planımıza sadık kalın.', 'Sakinleştir'], iste: ['Daha fazlasını yapabilirsiniz. Hadi!', 'Ateşle'], sert: ['Bu kabul edilemez! Kendinize gelin!', 'Sert çık'] };
+  const doldur = (s, v) => s.replace(/\{(\w)\}/g, (_, k) => v[k] ?? '');
+  // Bir olayı ekrana yazılacak satırlara çevirir: {m, c, bek}
+  const satir = (o, v) => { const d = (l, c = '', bek = 1, w = v) => ({ m: doldur(S(l), w), c, bek }); if (['gol', 'kur', 'dis', 'dir', 'blok'].includes(o.t)) { const [b, a] = KUR[o.tip], var_ = o.t === 'gol' || o.t === 'dis' || o.t === 'dir' ? o.b != null : o.as != null, l = var_ && b.length ? b : a.length ? a : b, on = d(l, 'on', 1.5, { ...v, b: v.as ?? v.b }); if (o.t === 'gol') return [on, { ...d(o.tip === 'pen' ? GOLP : o.tip === 'kafa' || o.tip === 'korner' ? GOLK : o.tip === 'uzak' ? GOLU : o.tip === 'sv' ? GOLS : GOL, 'gol', 3.2), s: o.s }]; const k = o.tip === 'pen' && T[o.t + 'p'] ? o.t + 'p' : o.t; return [on, d(T[k], o.t, 1.2)]; } return T[o.t] ? [{ ...d(T[o.t], o.t, { oyun: .8, kor: .8, fau: .7, sari: 1.3, kir: 2.5, kir2: 2.5, penv: 2, sak: 1.8, pgol: 1.4, pkac: 1.4, ara: 1.5, son: 1.5, uzat: 2, penb: 2 }[o.t] || 1), s: o.t[0] === 'p' ? null : o.s }] : []; };
+  return { satir, KONUS };
+})();

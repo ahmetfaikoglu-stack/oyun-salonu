@@ -2,7 +2,7 @@
 import fs from 'fs'; import vm from 'vm';
 const grad = { addColorStop() { } };
 const c = new Proxy({}, { get: (t, k) => k in t ? t[k] : k === "measureText" ? () => ({ width: 50 }) : (...a) => { for (const v of a) if (typeof v === 'number' && !Number.isFinite(v)) throw Error('NaN ' + String(k)); return grad; }, set: (t, k, v) => (t[k] = v, true) });
-const src = ['motor.js', 'uc.js', 'kit.js', 'avlu-motor.js', 'avlu-harita.js', ...fs.readdirSync('oyunlar').sort().map(f => 'oyunlar/' + f)].map(f => fs.readFileSync(f, 'utf8')).join('\n');
+const src = ['motor.js', 'uc.js', 'kit.js', 'avlu-motor.js', 'avlu-harita.js', 'menajer-motor.js', 'menajer-veri.js', 'menajer-yorum.js', ...fs.readdirSync('oyunlar').sort().map(f => 'oyunlar/' + f)].map(f => fs.readFileSync(f, 'utf8')).join('\n');
 const { OYUNLAR, Tur } = vm.runInNewContext(src + ';U.denet=true;({OYUNLAR,Tur})', { Math, console });
 const uzak = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), yakin = (l, p) => l.slice().sort((a, b) => uzak(a, p) - uzak(b, p))[0];
 const git = (g, x, y) => { g.mode = 'ptr'; g.ptr.x = x; g.ptr.y = y; };

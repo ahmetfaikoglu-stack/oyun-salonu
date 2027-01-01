@@ -140,8 +140,8 @@ P.addEventListener('pointermove', e => {
 });
 for (const n of ['pointerup', 'pointercancel']) P.addEventListener(n, birak);
 P.addEventListener('contextmenu', e => e.preventDefault()); // uzun basınca menü açılmasın
-addEventListener('blur', () => { if (durum === 'oyna') dur(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden && durum === 'oyna') dur(); });
+addEventListener('blur', () => { if (durum === 'oyna' && !def.molasiz) dur(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && durum === 'oyna' && !def.molasiz) dur(); });
 addEventListener('hashchange', ac);
 ac(); requestAnimationFrame(kare);
 }
